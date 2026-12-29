@@ -3,6 +3,8 @@
 Phone VR game na nagtuturo ng programming: nasa loob ka ng tumatakbong code.
 HTML, CSS, JavaScript at Three.js. Tagalog o English; Java, JavaScript o Python.
 
+**Laruin:** https://kim-silbasa.github.io/loob-ng-code/
+
 ## Patakbuhin
 
 ```
@@ -15,6 +17,8 @@ npm run build    # gawa ang dist/ na puwedeng i-upload sa GitHub Pages
 ```
 
 ## Subukan sa phone
+
+Pinakamadali: buksan ang link sa itaas. Ang mga hakbang sa ibaba ay para sa bersyong nasa laptop pa lang.
 
 1. Ikonekta ang phone at laptop sa iisang Wi-Fi, tapos `npm run phone`.
 2. Buksan sa phone ang **Network** address na lalabas, kasama ang `https://`.
@@ -61,7 +65,7 @@ Walang controller sa VR? Titigan ang bagay nang 2 segundo.
 **Mahalaga:**
 - Sa mismong phone at sa mismong address lang nakasave ang datos. Kunin ang CSV araw-araw; puwedeng burahin ng phone ang datos ng site na matagal hindi nabubuksan.
 - Huwag gumamit ng Incognito/Private.
-- Nagbabago ang Network address ng laptop. Para sa actual testing, gumamit ng iisang permanenteng address gaya ng GitHub Pages.
+- Nagbabago ang Network address ng laptop. Para sa actual testing, gamitin lagi ang https://kim-silbasa.github.io/loob-ng-code/.
 - May sariling CSV ang bawat phone. Pagsamahin ang mga row sa Excel.
 - Ang pagpayag sa app ay hindi kapalit ng pirmadong consent form (at parent consent kung menor de edad).
 
