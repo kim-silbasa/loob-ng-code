@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<title>Loob ng Code</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="lang" class="cover"><div>
+  <h1>Loob ng Code</h1>
+  <p>Pumili ng wika / Choose your language</p>
+  <div class="row"><button data-lang="tl" lang="fil">Tagalog</button><button data-lang="en" lang="en" class="alt">English</button></div>
+</div></div>
+
+<div id="start" class="cover" hidden><div>
+  <h1>Loob ng Code</h1>
+  <p data-t="start.intro"></p>
+  <div class="row">
+    <button id="vr" data-t="start.vr"></button>
+    <button id="play" class="alt" data-t="start.screen"></button>
+  </div>
+  <div class="row">
+    <button id="calib" class="txt" data-t="start.calib"></button>
+    <button id="check" class="txt" data-t="start.check"></button>
+    <button id="relang" class="txt" data-t="start.relang"></button>
+  </div>
+  <div id="testing" class="row"></div>
+  <p id="pad" role="status"></p>
+  <dl id="report" hidden></dl>
+</div></div>
+
+<div id="study" class="cover solid" hidden><div></div></div>
+
+<button id="exit" data-t="exit" hidden></button>
+<div id="turn" data-t="turn" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

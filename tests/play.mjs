@@ -1,0 +1,180 @@
+// Nilalaro ang laro sa Chrome: node tests/play.mjs tl boxes   (wika: tl, en; bahagi: boxes, levels, late, vr, study).
+// Kapag walang nakalagay, lahat ay tatakbo nang tigdalawang sabay. Kailangan muna ng npm run build.
+import puppeteer from 'puppeteer-core';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import assert from 'node:assert/strict';
+
+if (!process.argv[2]) {
+  const jobs = ['boxes', 'levels', 'late', 'vr', 'study'].flatMap(p => ['tl', 'en'].map(l => [l, p])); let failed = 0;
+  const worker = async () => { for (let j; (j = jobs.shift());) failed += await new Promise(r => spawn(process.execPath, [process.argv[1], ...j], { stdio: 'inherit' }).on('exit', c => r(c ? 1 : 0))); };
+  await Promise.all([worker(), worker()]); process.exit(failed ? 1 : 0);
+}
+const lang = process.argv[2], part = process.argv[3] ?? 'boxes', t0 = Date.now(), out = 'tests/output'; mkdirSync(out, { recursive: true });
+const chrome = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p => p && existsSync(p));
+const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', woff2: 'font/woff2' };
+const server = createServer(async (q, s) => {
+  const p = q.url === '/' ? '/index.html' : q.url.split('?')[0];
+  try { const b = await readFile('dist' + p); s.writeHead(200, { 'content-type': mime[p.split('.').pop()] ?? '' }).end(b); } catch { s.writeHead(404).end(); }
+}).listen(0);
+await new Promise(r => server.once('listening', r));
+const browser = await puppeteer.launch({ executablePath: chrome, args: [...(process.env.SOFT ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=d3d11']), '--mute-audio'] /* SOFT=1 kung walang GPU */ });
+const errors = [], scales = [];
+try {
+  const small = { width: 320, height: 180 }, big = { width: 800, height: 450 }; // maliit habang naglalaro para mabilis
+  const page = await browser.newPage(); await page.setViewport(small);
+  page.on('pageerror', e => errors.push(String(e))); page.on('console', m => m.type() === 'error' && errors.push(m.text()));
+  page.on('request', r => { if (!/^(http:\/\/localhost|data:|blob:)/.test(r.url())) errors.push('lumabas sa internet: ' + r.url()); });
+  await page.goto(`http://localhost:${server.address().port}/`);
+  const st = async () => { const s = await page.evaluate(() => loob.state); if (s.title) scales.push([s.scale, s.title, s.msg]); return s; };
+  const press = async k => { await page.evaluate(k => loob.press(k), k); return st(); };
+  const aim = async id => { assert.ok(await page.evaluate(id => loob.aim(id), id), 'walang target: ' + id); await page.waitForFunction(id => loob.hover === id, { timeout: 8000 }, id); };
+  const pick = async id => { await aim(id); return press('x'); };
+  const choose = async i => { for (let n = 0; n < 3; n++) if ((await st()).choice === i) return; else await press('right'); assert.equal((await st()).choice, i); };
+  const shot = async n => { await page.setViewport(big); await new Promise(r => setTimeout(r, 300)); await page.screenshot({ path: `${out}/${lang}-${n}.png` }); await page.setViewport(small); };
+
+  await page.click(`[data-lang=${lang}]`);
+  if (part === 'boxes') {
+  await shot('start'); await page.click('#play'); await page.evaluate(() => { document.getElementById('toast').hidden = true; }); await shot('lobby');
+  for (const L of ['java', 'javascript', 'python']) {
+    await pick('door-' + L); if (L === 'java') await shot('menu');
+    assert.equal((await pick('level-9')).scene, 'menu');
+    let s = await pick('level-2'); assert.equal(s.step, 'learn');
+    assert.equal((await press('run')).step, 'learn');
+    for (let i = 0; i < 4; i++) await pick('box-' + i);
+    s = await press('run'); assert.equal(s.step, 'try'); await shot(L + '-try');
+    // sadyang mali: "Ana" sa kahon ng edad
+    await pick('tok-0'); s = await pick('box-1');
+    if (L === 'java') { assert.equal(s.miss, 1); assert.match(s.out, /String cannot be converted to int/); await shot('java-reject'); await press('o'); }
+    else {
+      for (const [v, b] of [[1, 0], [2, 2], [3, 3]]) { await pick('tok-' + v); await pick('box-' + b); }
+      s = await press('run'); assert.equal(s.miss, 1); assert.ok(s.bad); await shot(L + '-wrong');
+      for (const b of [0, 1]) { await pick('box-' + b); await press('o'); }
+    }
+    s = await page.evaluate(() => loob.state);
+    for (let i = 0; i < 4; i++) if (s.slot[i] === null) { await pick('tok-' + i); await pick('box-' + i); }
+    s = await press('run'); assert.equal(s.step, 'tried', JSON.stringify(s));
+    s = await press('run'); assert.equal(s.step, 'fix'); await shot(L + '-fix');
+    await choose(1); assert.equal((await press('run')).miss, 2);
+    await choose(2); s = await press('run'); assert.equal(s.step, 'end'); assert.match(s.msg, /80\/100/); await shot(L + '-end');
+    assert.equal((await press('run')).scene, 'menu'); await press('o');
+  }
+  // paglipat ng wika sa lobby
+  const title = await page.evaluate(() => document.documentElement.lang); await pick('switch');
+  assert.notEqual(await page.evaluate(() => document.documentElement.lang), title); await pick('switch');
+  }
+
+  if (part === 'levels' || part === 'late') {
+    await page.click('#play'); await page.evaluate(() => { document.getElementById('toast').hidden = true; });
+    await pick('door-python'); assert.equal((await pick('level-1')).scene, 'menu'); await press('o'); // Java muna
+    await pick('door-java');
+    // paliwanag -> gawin; ibabalik ang state pagkatapos ng R2
+    const open = async (n, count) => { await pick('level-' + n); for (let i = 0; i < count; i++) await pick('learn-' + i); await center(n + '-learn'); assert.equal((await press('run')).step, 'try'); await center(n + '-try'); };
+    const center = async name => { await page.evaluate(() => loob.press('center')); await shot(name); };
+    const put = async (v, i) => { await pick('tok-' + v); return pick('slot-' + i); };
+    const fix = async (n, misses) => {
+      assert.equal((await press('run')).step, 'fix'); await center(n + '-fix');
+      assert.equal((await press('run')).miss, misses + 1); await choose(1); assert.equal((await press('run')).miss, misses + 2);
+      await choose(2); const s = await press('run'); assert.equal(s.step, 'end'); assert.match(s.msg, new RegExp(100 - (misses + 2) * 10 + '/100')); await center(n + '-end');
+      assert.equal((await press('run')).scene, 'menu');
+    };
+    let s;
+    if (part === 'late') {
+      await open(5, 4);
+      await pick('tok-0'); assert.equal((await pick('slot-1')).miss, 1); await pick('slot-0'); await put(1, 1); await put(3, 2);
+      s = await press('run'); assert.equal(s.miss, 2); assert.match(s.out, /-1/); await new Promise(r => setTimeout(r, 2500)); await center('5-endless');
+      await put(2, 2); s = await press('run'); assert.equal(s.step, 'tried', JSON.stringify(s)); await new Promise(r => setTimeout(r, 1500)); await center('5-solved'); await fix(5, 2);
+      await open(6, 4);
+      for (const [v, i] of [[4, 0], [0, 1], [3, 2], [1, 3]]) await put(v, i);
+      s = await press('run'); assert.equal(s.miss, 1); assert.match(s.out, /out of bounds/); await center('6-crash');
+      await put(2, 0); s = await press('run'); assert.equal(s.step, 'tried', JSON.stringify(s)); await fix(6, 1);
+      await open(7, 4);
+      await put(0, 0); await put(2, 1); s = await press('run'); assert.equal(s.out, '36'); await center('7-wrong');
+      await put(1, 0); s = await press('run'); assert.equal(s.step, 'tried'); await fix(7, 1);
+      await pick('level-8'); await center('8-intro'); s = await press('run'); assert.equal(s.step, 'fix');
+      await page.evaluate(() => loob.setClock(.01)); await page.waitForFunction(() => loob.state.miss === 1, { timeout: 5000 }); await st(); await center('8-timeup');
+      for (let n = 0; n < 4; n++) {
+        assert.equal((await st()).round, n); await center('8-bug' + (n + 1)); await press('run'); await choose(1); await press('run'); await choose(2); s = await press('run');
+      }
+      assert.equal(s.step, 'end'); assert.equal(s.miss, 9); assert.match(s.msg, /40\/100/); await center('8-end'); assert.equal((await press('run')).scene, 'menu');
+    } else {
+    await open(1, 4);
+    assert.equal((await press('run')).step, 'try');
+    await put(2, 0); await put(1, 1); await put(0, 2); s = await press('run'); assert.match(s.out, /cannot find symbol/); assert.equal(s.miss, 1);
+    await pick('slot-0'); await press('o'); await pick('slot-1'); await press('o'); await pick('slot-2'); await press('o');
+    await put(1, 0); await put(0, 1); await put(2, 2); s = await press('run'); assert.equal(s.miss, 2); // hindi nagtanong muna
+    await pick('slot-0'); await pick('slot-1'); await put(0, 0); // nagpalit ng puwesto ang dalawang linya
+    s = await press('run'); assert.equal(s.step, 'tried', JSON.stringify(s)); await center('1-solved'); await fix(1, 2);
+    await open(3, 5);
+    for (const [v, i] of [[1, 0], [0, 1], [2, 2], [3, 3]]) await put(v, i);
+    s = await press('run'); assert.equal(s.miss, 1); assert.equal(s.out, '2 | 3 | 85 | 22');
+    for (const i of [0, 1]) { await pick('slot-' + i); await press('o'); }
+    await put(0, 0); await put(1, 1); s = await press('run');
+    assert.equal(s.step, 'tried', JSON.stringify(s)); await fix(3, 1);
+    await open(4, 5);
+    s = await put(2, 1); assert.equal(s.miss, 1); assert.equal(s.out, '18 >= 18: true'); await center('4-wrong'); // hawak pa rin
+    await pick('slot-0'); await put(3, 0); await put(1, 1); s = await put(0, 2); assert.equal(s.out, '8 >= 18: false | 8 >= 13: false');
+    s = await press('run'); assert.equal(s.step, 'tried'); await fix(4, 1); await shot('menu-done');
+    }
+  }
+
+  if (part === 'study') {
+    const phone = async n => { await page.setViewport({ width: 390, height: 780 }); await page.screenshot({ path: `${out}/${lang}-study-${n}.png` }); };
+    const hit = async sel => { await page.waitForSelector(sel); await page.$eval(sel, e => e.click()); };
+    const vis = id => page.$eval(id, e => !e.hidden);
+    const saved = () => page.evaluate(() => { const s = JSON.parse(localStorage.getItem('loob-study')); return s.people[s.active]; });
+    const spots = [0, 0, 0, 0]; // saan lumalabas ang tamang sagot
+    const answer = async (right, from, to) => { for (let n = from; n <= to; n++) { await page.waitForSelector('.choice'); spots[await page.$$eval('.choice', b => b.findIndex(x => x.dataset.i === '0'))]++; await hit(`.choice[data-i="${n <= right ? 0 : n % 2 ? 1 : -1}"]`); await hit('.choices + .row button'); } };
+    await phone('start'); await hit('#testing button:nth-child(1)');
+    await page.$eval('#code', e => { e.value = 'ana maria'; }); await hit('#study .row button'); assert.ok(await page.$eval('[role=alert]', e => e.textContent)); // bawal ang may space
+    await page.$eval('#code', e => { e.value = 'k-test'; }); await hit('#study .row button'); assert.ok(await vis('#study')); // wala pang check
+    await phone('join'); await hit('#agree'); await hit('#study .row button');
+    assert.equal(await vis('#play'), false); await phone('needpre'); // bawal maglaro bago ang pre-test
+    await hit('#testing button'); await phone('question'); await answer(5, 1, 6);
+    await page.reload(); await hit(`[data-lang=${lang}]`); await hit('#testing button'); // nagsara ang phone sa gitna
+    assert.equal(Object.keys((await saved()).pre.answers).length, 6); await answer(5, 7, 16); await phone('predone');
+    assert.equal(Object.values((await saved()).pre.answers).filter(a => a === 0).length, 5);
+    await hit('#study .row button'); assert.equal(await vis('#play'), true);
+    await page.setViewport(small); await page.click('#play');
+    await pick('door-java'); await pick('level-7'); for (let i = 0; i < 4; i++) await pick('learn-' + i); await press('run');
+    for (const [v, i] of [[1, 0], [2, 1]]) { await pick('tok-' + v); await pick('slot-' + i); }
+    await press('run'); await press('run'); await choose(2); assert.equal((await press('run')).step, 'end');
+    await page.click('#exit'); assert.equal(await vis('#toast'), false); await phone('menu');
+    await hit('#testing button'); assert.equal(await vis('#study'), false); await hit('#testing button'); // kulang pa ng level: dalawang pindot
+    await answer(13, 1, 16); console.log('puwesto ng tamang sagot:', spots); assert.ok(Math.max(...spots) < 24); await phone('postdone'); await hit('#study .row button');
+    await hit('#testing button'); await hit('#testing button'); // palitan ang kalahok
+    await hit('#testing button:nth-child(2)'); await phone('researcher');
+    const dir = `${process.cwd()}/${out}/csv-${lang}`; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir);
+    const cdp = await browser.target().createCDPSession(); await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir.replaceAll('/', '\\') });
+    await hit('#study .row button'); for (let i = 0; i < 40 && !readdirSync(dir).some(x => x.endsWith('.csv')); i++) await new Promise(r => setTimeout(r, 100));
+    const csv = readFileSync(`${dir}/${readdirSync(dir)[0]}`, 'utf8'); assert.equal(csv[0], '\ufeff');
+    const [head, row] = csv.slice(1).trim().split('\r\n').map(l => l.split(',')), got = Object.fromEntries(head.map((h, i) => [h, row[i]]));
+    assert.equal(head.length, row.length);
+    for (const [k, v] of Object.entries({ code: 'K-TEST', pre_lang: lang, pre_score: '5', post_score: '13', gain: '8', levels_done: '1', l7_first: '100', l7_tries: '1', l1_first: '' })) assert.equal(got[k], v, k);
+    assert.equal(head.filter((h, i) => h.startsWith('pre_q') && row[i] === '1').length, 5);
+    await hit('.danger'); assert.equal(await page.$$eval('tbody tr', x => x.length), 1); await hit('.danger'); assert.equal(await page.$$eval('tbody tr', x => x.length), 0);
+  }
+
+  if (part === 'vr') {
+
+  // VR: titig lang, walang controller
+  await page.click('#vr'); await page.evaluate(() => loob.aim('door-java'));
+  await page.waitForFunction(() => loob.state.scene === 'menu', { timeout: 20000 });
+  await page.evaluate(() => loob.aim('level-2')); await page.waitForFunction(() => loob.state.step === 'learn', { timeout: 20000 });
+  await page.evaluate(() => { document.getElementById('toast').hidden = true; }); await shot('vr');
+  // galaw ng ulo: nakatayong phone, tapos 52 degrees pakaliwa papunta sa Bumalik
+  await page.evaluate(() => { window.turn = a => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: a, beta: 90, gamma: 0 })); loob.press('center'); turn(100); });
+  await new Promise(r => setTimeout(r, 400)); assert.equal(await page.evaluate(() => loob.hover), undefined);
+  await page.evaluate(() => turn(152)); await page.waitForFunction(() => loob.hover === 'back', { timeout: 1500, polling: 50 });
+  await page.evaluate(() => turn(100));
+  // controller
+  await page.evaluate(() => { window.pad = { id: 'DualSense', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => [pad]; });
+  await new Promise(r => setTimeout(r, 300));
+  const tap = async n => { for (const v of [true, false]) { await page.evaluate((n, v) => { pad.buttons[n].pressed = v; }, n, v); await new Promise(r => setTimeout(r, 250)); } };
+  await tap(1); await tap(1); assert.equal((await st()).scene, 'menu');
+  }
+  assert.deepEqual(errors, []);
+  scales.sort((a, b) => a[0] - b[0]); console.log(`${lang} ${part}: OK (${Math.round((Date.now() - t0) / 1000)}s). Pinakamaliit na text:`, scales[0]?.slice(0, 2));
+} finally { await browser.close(); server.close(); }

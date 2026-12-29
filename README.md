@@ -1,0 +1,84 @@
+# Loob ng Code
+
+Phone VR game na nagtuturo ng programming: nasa loob ka ng tumatakbong code.
+HTML, CSS, JavaScript at Three.js. Tagalog o English; Java, JavaScript o Python.
+
+## Patakbuhin
+
+```
+npm install      # unang beses lang
+npm run dev      # sa laptop: buksan ang http://localhost:5173
+npm run phone    # sa phone: buksan ang Network address (https)
+npm test         # mabilis na test (kasama ang totoong javac kung may JDK)
+npm run play     # nilalaro ang buong laro sa Chrome (mga 1 minuto); screenshots sa tests/output
+npm run build    # gawa ang dist/ na puwedeng i-upload sa GitHub Pages
+```
+
+## Subukan sa phone
+
+1. Ikonekta ang phone at laptop sa iisang Wi-Fi, tapos `npm run phone`.
+2. Buksan sa phone ang **Network** address na lalabas, kasama ang `https://`.
+3. Lalabas ang babala tungkol sa certificate dahil sariling gawa ito ng laptop. Magpatuloy (Advanced > Proceed).
+4. Kung hindi bumukas, payagan ang Node.js sa Windows Firewall (Private network).
+5. Pindutin ang **Suriin ang phone** habang iginagalaw ito.
+6. I-pair ang DualSense: hawakan ang Create + PS hanggang kumislap, tapos piliin sa Bluetooth ng phone.
+
+### Itala sa bawat phone
+
+| | Phone 1 | Phone 2 |
+|---|---|---|
+| Modelo at browser | | |
+| HTTPS at galaw ng ulo | | |
+| Tama ba ang direksyon ng tingin? | | |
+| Gumagana ang X, O, R2, D-pad | | |
+| FPS (average / pinakamababa) | | |
+| Nababasa ang malaking screen at mga kahon? | | |
+| Doble ang tingin o nahilo? | | |
+
+## Controls
+
+| | Controller | Keyboard |
+|---|---|---|
+| Pumili | X | Enter |
+| Bitaw / bumalik | O | O |
+| Patakbuhin / susunod | R2 | R |
+| Palitan ang code | D-pad | Kaliwa, kanan |
+| Tumingin | Ulo o right stick | I-drag ang mouse |
+| Igitna ang tingin | Options | C |
+
+Walang controller sa VR? Titigan ang bagay nang 2 segundo.
+
+## Testing: pre-test, post-test at CSV
+
+1. Pumili ng wika, tapos **Sumali sa testing**. Isulat ng kalahok ang code niya sa papel (hindi pangalan).
+2. **Pre-test:** 16 tanong sa Java, 2 bawat level. Hindi makakapaglaro hangga't hindi ito tapos.
+3. **Laro:** Java, Levels 1 hanggang 8. Puwedeng huminto; ipasok ulit ang code para ituloy, sa parehong phone.
+4. **Post-test:** parehong 16 tanong, iba ang ayos.
+5. **Magpalit ng kalahok** bago ibigay ang phone sa susunod.
+
+**Para sa researcher:** listahan ng kalahok, pag-download o pag-share ng CSV, at pagbura ng datos.
+
+**Mahalaga:**
+- Sa mismong phone at sa mismong address lang nakasave ang datos. Kunin ang CSV araw-araw; puwedeng burahin ng phone ang datos ng site na matagal hindi nabubuksan.
+- Huwag gumamit ng Incognito/Private.
+- Nagbabago ang Network address ng laptop. Para sa actual testing, gumamit ng iisang permanenteng address gaya ng GitHub Pages.
+- May sariling CSV ang bawat phone. Pagsamahin ang mga row sa Excel.
+- Ang pagpayag sa app ay hindi kapalit ng pirmadong consent form (at parent consent kung menor de edad).
+
+| Column | Kahulugan |
+|---|---|
+| `pre_score`, `post_score`, `gain` | Score sa 16, at ang pagkakaiba |
+| `pre_sec`, `post_sec` | Segundong ginugol sa test |
+| `pre_unknown`, `post_unknown` | Ilang beses pinili ang "Hindi ko pa alam" (mali ang bilang) |
+| `levels_done` | Ilang level sa Java ang natapos |
+| `l1_first`, `l1_miss`, `l1_sec` | Score, mali at oras sa **unang** pagtapos ng Level 1 |
+| `l1_best`, `l1_tries` | Pinakamataas na score at ilang beses natapos |
+| `pre_q1` ... `post_q16` | 1 = tama, 0 = mali |
+
+Nasa `src/data/quiz.js` ang mga tanong. Huwag nang baguhin kapag nagsimula na ang testing.
+
+## Magdagdag ng level
+
+1. Gumawa ng file sa `src/levels/` (tularan ang `mixer.js`; nasa `kit.js` ang mga pirasong inuulit) at irehistro sa `src/levels/index.js`.
+2. Ilagay ang code ng bawat language sa `src/data/`.
+3. Ilagay ang lahat ng text sa **parehong** `src/i18n/tl.js` at `en.js`.
