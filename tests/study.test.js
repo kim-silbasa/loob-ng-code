@@ -16,7 +16,8 @@ test('score, ulit na laro, at CSV', () => {
   const p = newPerson('K-1'), done = right => ({ ...newTest(), lang: 'tl', sec: 61.4, end: 'x', answers: Object.fromEntries(QUIZ.map((q, i) => [q.id, i < right ? 0 : i % 2 ? 2 : UNKNOWN])) });
   p.pre = { ...done(4), end: null }; assert.equal(scoreTest(p.pre), null); // hindi pa tapos
   p.pre = done(4); p.post = done(12);
-  recordLevel(p, 'java', 3, { score: 60, miss: 4, sec: 90 }); recordLevel(p, 'java', 3, { score: 100, miss: 0, sec: 20 }); recordLevel(p, 'python', 2, { score: 90, miss: 1, sec: 9 });
+  recordLevel(p, 'java', 3, { score: 60, miss: 4, sec: 90 }); recordLevel(p, 'java', 3, { score: 100, miss: 0, sec: 20 }); recordLevel(p, 'java', 9, { score: 80, miss: 2, sec: 30 }); // hindi kasama ang OOP sa bilang
+  recordLevel(p, 'python', 2, { score: 90, miss: 1, sec: 9 });
   const [h, a, b] = toCSV([p, newPerson('K-2')]).trim().split('\r\n').map(l => l.split(',')), v = (r, k) => r[h.indexOf(k)];
   assert.deepEqual([a.length, b.length], [h.length, h.length]); assert.equal(new Set(h).size, h.length);
   assert.deepEqual(['pre_score', 'post_score', 'gain', 'pre_sec', 'pre_unknown', 'levels_done', 'l3_first', 'l3_best', 'l3_miss', 'l3_sec', 'l3_tries'].map(k => v(a, k)), ['4', '12', '8', '61', '6', '1', '60', '100', '4', '90', '2']);

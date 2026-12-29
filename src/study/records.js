@@ -11,7 +11,7 @@ export function shuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) 
 export const newTest = () => ({ order: shuffle(QUIZ.map(q => q.id)), answers: {}, sec: 0, lang: null, start: new Date().toISOString(), end: null });
 export const newPerson = code => ({ code, created: new Date().toISOString(), pre: null, post: null, levels: {} });
 export const scoreTest = test => test?.end ? QUIZ.filter(q => test.answers[q.id] === 0).length : null;
-export const levelsDone = p => Object.keys(p.levels.java ?? {}).length;
+export const levelsDone = p => Object.keys(p.levels.java ?? {}).filter(n => n <= LEVEL_COUNT).length;
 
 /** Itala ang isang natapos na level. Hiwalay ang unang subok dahil iyon ang patas ikumpara. */
 export function recordLevel(p, lang, n, { score, miss, sec }) {

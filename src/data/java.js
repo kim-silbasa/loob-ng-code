@@ -163,5 +163,62 @@ export default {
       { before: [`int[] ${w.allowance} = {50, 20, 30};`], options: [`int ${w.first} = ${w.allowance}[1];`, `int ${w.first} = ${w.allowance}[3];`, `int ${w.first} = ${w.allowance}[0];`], rest: [`System.out.println(${w.first});`], correct: 2,
         results: ['20', 'ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3', '50'] }
     ]
+  }),
+  blueprint: w => ({
+    learn: [
+      { label: 'class', code: ['class Robot {', '    ...', '}'] },
+      { label: 'String name;', code: ['class Robot {', '    String name;', '    int battery;', '}'] },
+      { label: 'Robot( )', code: ['Robot(String n) {', '    name = n;', '}'] },
+      { label: `${w.greet}( )`, code: [`void ${w.greet}() {`, '    System.out.println(name);', '}'] },
+      { label: 'new', code: ['Robot a = new Robot("Byte");', 'Robot b = new Robot("Bit");'] }
+    ],
+    parts: ['String name;', 'Robot(String n)', `void ${w.greet}()`, 'new Robot("Byte")'],
+    /** has[i]: nailagay na ba ang parts[i] */
+    code: has => ['class Robot {', has[0] ? '    String name;' : '    // 1', has[1] ? '    Robot(String n) { name = n; }' : '    // 2', has[2] ? `    void ${w.greet}() { System.out.println(name); }` : '    // 3', '}', has[3] ? 'Robot r = new Robot("Byte");' : '// 4', `r.${w.greet}();`],
+    out: 'Byte',
+    fix: {
+      before: ['// Robot(String name, String color)'],
+      options: [`Robot r = new Robot("${w.red}", "Byte");`, 'Robot r = new Robot("Byte");', `Robot r = new Robot("Byte", "${w.red}");`],
+      results: [w.red, 'error: constructor Robot in class Robot cannot be applied to given types;', 'Byte'],
+      rest: ['System.out.println(r.name);'], correct: 2
+    }
+  }),
+  vault: () => {
+    const members = ['int battery', 'String pin', 'getBattery()', 'setBattery(int b)'];
+    const tails = ['int battery = 50;', 'String pin = "1234";', 'int getBattery() { return battery; }', 'void setBattery(int b) { battery = b; }'], place = [0, 0, 1, 1];
+    return {
+      members, place, // 0 = private, 1 = public
+      learn: [
+        { label: 'private', code: ['private int battery = 50;'] },
+        { label: 'public', code: ['public void walk() { ... }'] },
+        { label: 'get', code: ['public int getBattery() {', '    return battery;', '}'] },
+        { label: 'set', code: ['public void setBattery(int b) {', '    if (b >= 0 && b <= 100) battery = b;', '}'] }
+      ],
+      code: has => ['class Robot {', ...tails.map((s, i) => `    ${has[i] ? ['private', 'public'][place[i]] : '_____'} ${s}`), '}'],
+      fix: {
+        before: ['// private int battery;', 'Robot r = new Robot();'],
+        options: ['r.battery = 100;', 'r.getBattery() = 100;', 'r.setBattery(100);'],
+        results: ['error: battery has private access in Robot', 'error: unexpected type', '100'],
+        rest: ['System.out.println(r.getBattery());'], correct: 2
+      }
+    };
+  },
+  family: w => ({
+    learn: [
+      { label: 'extends', code: ['class Dancer extends Robot { }'] },
+      { label: 'super', code: ['Dancer(String n) {', '    super(n);', '}'] },
+      { label: '@Override', code: ['@Override', `String act() { return "${w.dance}"; }`] },
+      { label: 'Robot r =', code: ['Robot r = new Dancer();', `r.act()   // ${w.dance}`] }
+    ],
+    classes: ['Robot', 'Dancer', 'Guard'],
+    code: ['class Robot { String act() { return "Beep"; } }', 'class Dancer extends Robot {', `    String act() { return "${w.dance}"; }`, '}', 'class Guard extends Robot { }'],
+    hi: [0, 2, 4],
+    answers: ['Beep', w.dance, 'Beep', 'Error'],
+    says: ['Beep', w.dance, 'Beep'],
+    fix: {
+      options: ['class Chef {', 'class Chef inherits Robot {', 'class Chef extends Robot {'],
+      results: ['error: incompatible types: Chef cannot be converted to Robot', "error: '{' expected", w.cook],
+      rest: [`    String act() { return "${w.cook}"; }`, '}', 'Robot r = new Chef();', 'System.out.println(r.act());'], correct: 2
+    }
   })
 };

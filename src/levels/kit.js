@@ -49,3 +49,12 @@ export function frameTokens(lv, time) {
     if (!calm) o.position.y = lv.tok.home[v][1] + Math.sin(time / 600 + v) * .02;
   });
 }
+
+/** Robot para sa Chapter 2, may karatula sa dibdib. Ibinabalik ang Group. */
+export function makeRobot(lv, x, color, label) {
+  const g = new THREE.Group(); g.position.set(x, .72, -3.5); lv.room.add(g);
+  cube(.62, .5, .36, color, 0, .4, 0, g); cube(.46, .32, .34, '#d9e2e8', 0, .86, 0, g); cube(.04, .16, .04, INK, 0, 1.1, 0, g); cube(.1, .08, .1, '#ff8a6b', 0, 1.2, 0, g);
+  for (const s of [-1, 1]) { cube(.16, .16, .24, INK, s * .16, .08, 0, g); cube(.1, .36, .12, '#d9e2e8', s * .38, .42, 0, g); cube(.08, .1, .02, INK, s * .1, .88, .18, g); }
+  const p = new Panel(.58, .24, 260, (c, w, h) => { plate(c, w, h, CREAM, null, 12); c.textAlign = 'center'; c.fillStyle = INK; fit(c, label, mono, 40, w - 24); c.fillText(label, w / 2, h / 2 + 2); });
+  p.mesh.position.set(0, .42, .19); g.add(p.mesh); return g;
+}

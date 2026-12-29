@@ -15,6 +15,6 @@ test('may text ang bawat key na ginagamit sa code', () => {
 });
 test('may text ang mga key na binubuo habang naglalaro', async () => {
   const java = (await import('../src/data/java.js')).default, { pickWords } = await import('../src/i18n/index.js'), w = pickWords(tl);
-  for (const l of ['sign', 'mixer', 'doors', 'rail', 'shelf', 'machine']) { java[l](w).learn.forEach((_, i) => assert.ok(tl[`${l}.java.${i}`], l + i)); for (const i of [0, 1]) assert.ok(tl[`${l}.fix.${i}`], l); }
+  for (const l of ['sign', 'mixer', 'doors', 'rail', 'shelf', 'machine', 'blueprint', 'vault', 'family']) { java[l](w).learn.forEach((_, i) => assert.ok(tl[`${l}.java.${i}`], l + i)); for (const i of [0, 1]) assert.ok(tl[`${l}.fix.${i}`], l); }
   java.factory(w).rounds.forEach((_, n) => ['story.' + n, `why.${n}.0`, `why.${n}.1`].forEach(k => assert.ok(tl['factory.' + k], k)));
 });

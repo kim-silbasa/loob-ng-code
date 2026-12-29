@@ -1,4 +1,4 @@
-// Nilalaro ang laro sa Chrome: node tests/play.mjs tl boxes   (wika: tl, en; bahagi: boxes, levels, late, vr, study).
+// Nilalaro ang laro sa Chrome: node tests/play.mjs tl boxes   (wika: tl, en; bahagi: boxes, levels, late, oop, vr, study).
 // Kapag walang nakalagay, lahat ay tatakbo nang tigdalawang sabay. Kailangan muna ng npm run build.
 import puppeteer from 'puppeteer-core';
 import { createServer } from 'node:http';
@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
 
 if (!process.argv[2]) {
-  const jobs = ['boxes', 'levels', 'late', 'vr', 'study'].flatMap(p => ['tl', 'en'].map(l => [l, p])); let failed = 0;
+  const jobs = ['boxes', 'levels', 'late', 'oop', 'vr', 'study'].flatMap(p => ['tl', 'en'].map(l => [l, p])); let failed = 0;
   const worker = async () => { for (let j; (j = jobs.shift());) failed += await new Promise(r => spawn(process.execPath, [process.argv[1], ...j], { stdio: 'inherit' }).on('exit', c => r(c ? 1 : 0))); };
   await Promise.all([worker(), worker()]); process.exit(failed ? 1 : 0);
 }
@@ -66,9 +66,10 @@ try {
   assert.notEqual(await page.evaluate(() => document.documentElement.lang), title); await pick('switch');
   }
 
-  if (part === 'levels' || part === 'late') {
+  if (part === 'levels' || part === 'late' || part === 'oop') {
+    if (part === 'oop') await page.evaluate(() => localStorage.setItem('loob-progress', JSON.stringify({ java: { 8: 70 } }))); // tapos na ang Level 8
     await page.click('#play'); await page.evaluate(() => { document.getElementById('toast').hidden = true; });
-    await pick('door-python'); assert.equal((await pick('level-1')).scene, 'menu'); await press('o'); // Java muna
+    await pick('door-python'); assert.equal((await pick('level-9')).scene, 'menu'); assert.equal((await pick('level-1')).scene, 'menu'); await press('o'); // Java muna
     await pick('door-java');
     // paliwanag -> gawin; ibabalik ang state pagkatapos ng R2
     const open = async (n, count) => { await pick('level-' + n); for (let i = 0; i < count; i++) await pick('learn-' + i); await center(n + '-learn'); assert.equal((await press('run')).step, 'try'); await center(n + '-try'); };
@@ -99,6 +100,18 @@ try {
         assert.equal((await st()).round, n); await center('8-bug' + (n + 1)); await press('run'); await choose(1); await press('run'); await choose(2); s = await press('run');
       }
       assert.equal(s.step, 'end'); assert.equal(s.miss, 9); assert.match(s.msg, /40\/100/); await center('8-end'); assert.equal((await press('run')).scene, 'menu');
+    } else if (part === 'oop') {
+      await shot('menu-open'); await open(9, 5);
+      await pick('tok-2'); s = await pick('slot-1'); assert.equal(s.miss, 1); await pick('slot-2');
+      for (const i of [0, 1, 3]) await put(i, i);
+      s = await press('run'); assert.equal(s.step, 'tried', JSON.stringify(s)); assert.equal(s.out, 'Byte'); await center('9-solved'); await fix(9, 1);
+      await open(10, 4);
+      await pick('tok-0'); s = await pick('slot-1'); assert.equal(s.miss, 1); await center('10-wrong'); await pick('slot-0');
+      await pick('tok-2'); s = await pick('slot-0'); assert.equal(s.miss, 2); await pick('slot-1');
+      await put(1, 0); await put(3, 1); s = await press('run'); assert.equal(s.step, 'tried'); await center('10-solved'); await fix(10, 2);
+      await open(11, 4);
+      await put(0, 0); await put(1, 1); await put(3, 2); s = await press('run'); assert.equal(s.miss, 1); await center('11-wrong');
+      await put(2, 2); s = await press('run'); assert.equal(s.step, 'tried', JSON.stringify(s)); await center('11-solved'); await fix(11, 1);
     } else {
     await open(1, 4);
     assert.equal((await press('run')).step, 'try');

@@ -1,7 +1,7 @@
 import { Panel, INK, CREAM, GOLD, plate, fit, sans } from '../core/panel.js';
 import { target } from '../core/targets.js';
 import { sfx } from '../core/audio.js';
-import { levelFor } from '../levels/index.js';
+import { levelFor, isLocked } from '../levels/index.js';
 import { getScore } from '../storage.js';
 import { t } from '../i18n/index.js';
 
@@ -12,11 +12,11 @@ export function menu(room, L, { onLevel, onBack }) {
   label(t('menu.title', { name: L.name }), 4, 62, L.color);
   label(t('menu.ch1'), 3.5, 44, CREAM); label(t('menu.ch2'), 1.52, 44, CREAM);
   const card = (n, a, y) => {
-    const def = levelFor(L, n), open = !!def, score = getScore(L.id, n);
+    const def = levelFor(L, n), locked = !!def && isLocked(L, n), open = !!def && !locked, score = getScore(L.id, n);
     const p = put(new Panel(1.5, .74, 220, (g, w, h) => {
       plate(g, w, h, open ? CREAM : '#0a3331', open ? L.color : '#2f6663', 20); g.textAlign = 'center';
       const title = `${n}. ${t('level.' + n)}`; g.fillStyle = open ? INK : '#a9c9c3'; fit(g, title, s => sans(s, 800), 42, w - 40); g.fillText(title, w / 2, 58);
-      g.fillStyle = open ? '#a5301a' : '#a9c9c3'; g.font = sans(31); g.fillText(!open ? t('menu.soon') : score ? t('menu.score', { score }) : t('menu.play'), w / 2, 112);
+      g.fillStyle = open ? '#a5301a' : '#a9c9c3'; const note = locked ? t('menu.locked') : !open ? t('menu.soon') : score ? t('menu.score', { score }) : t('menu.play'); fit(g, note, sans, 31, w - 40); g.fillText(note, w / 2, 112);
     }), a, y);
     target(p.mesh, 'level-' + n, () => open ? onLevel(def) : sfx.bad(), on => p.mesh.scale.setScalar(on ? 1.08 : 1));
   };
