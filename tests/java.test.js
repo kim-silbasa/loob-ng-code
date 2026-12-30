@@ -49,10 +49,10 @@ for (const [l, w] of Object.entries(WORDS)) test(`Levels 1, 3, 4: tugma sa totoo
   for (const age of [...d.ages, 12, 17]) { good.push(block([`int age = ${age}; String ${w.door};`, ...d.code, `System.out.println(${w.door});`])); want.push(d.names[d.door(age)]); }
   for (const c of [...m.learn, ...d.learn].flatMap(x => x.code)) { const [e, r] = c.split('//').map(x => x.trim()); if (r) { good.push(block([`System.out.println(${e});`])); want.push(r); } }
   assert.deepEqual(jrun(l + 'good', good.flat()).split(' | '), want);
-  assert.equal(jrun(l + 'ask', [s.setup, ...s.lines], 'Ana\n'), s.run([0, 1, 2]).out);
+  assert.equal(jrun(l + 'ask', [...s.setup, ...s.lines], 'Ana\n'), s.run([0, 1, 2]).out);
   if (l === 'tl') return; // pareho ang mga error sa dalawang wika
-  assert.equal(jrun(l + 'late', [s.setup, s.lines[1], s.lines[2], s.lines[0]], 'Ana\n'), s.run([1, 2, 0]).out);
-  assert.equal(jrun(l + 'e1', [s.setup, s.lines[0], s.lines[2], s.lines[1]]), s.run([0, 2, 1]).out);
+  assert.equal(jrun(l + 'late', [...s.setup, s.lines[1], s.lines[2], s.lines[0]], 'Ana\n'), s.run([1, 2, 0]).out);
+  assert.equal(jrun(l + 'e1', [...s.setup, s.lines[0], s.lines[2], s.lines[1]]), s.run([0, 2, 1]).out);
   for (const i of [0, 1]) assert.equal(jrun(l + 'f' + i, full(s.fix)(i)), s.fix.results[i]);
 });
 

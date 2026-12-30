@@ -8,7 +8,7 @@ import { t, words } from '../i18n/index.js';
 import { learnRow, hideLearnRow, startTokens, takeBack, putIn, drop, hideTokens, frameTokens } from './kit.js';
 
 const Y = k => 1.68 - k * .45;
-const code = lv => [lv.d.setup, ...lv.slot.map((v, i) => v === null ? `${i + 1}. ...` : lv.d.lines[v])];
+const code = lv => [...lv.d.setup, ...lv.slot.map((v, i) => v === null ? `${i + 1}. ...` : lv.d.lines[v])];
 const info = (lv, msg) => show({ title: t('sign.tryTitle'), msg, code: code(lv) });
 
 function onSlot(lv, i) {

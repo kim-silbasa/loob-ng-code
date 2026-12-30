@@ -441,5 +441,59 @@ export default {
   'family.ok': 'Iisang utos, iba-ibang kilos: polymorphism iyan! Nagmana ang Guard, nag-override ang Dancer. Pindutin ang R2 para sa huling hamon.',
   'family.fixIntro': 'Bagong robot si Chef, pero hindi siya tinatanggap bilang Robot. Palitan ang code.',
   'family.fix.0': 'Hindi sinabi na anak ng Robot si Chef. Anong salita ang kulang?',
-  'family.fix.1': 'Tama ang ideya, pero walang salitang inherits sa Java.'
+  'family.fix.1': 'Tama ang ideya, pero walang salitang inherits sa Java.',
+
+  'rail.wrong.zero': 'Hakbang na 0? Hindi uusad ang riles, kaya tumanggi ang Python.',
+  'rail.wrong.empty': 'Walang lumabas na kahon! Papalayo sa hangganan ang hakbang, kaya walang bilang sa range.',
+  'rail.wrong.off': 'May lumabas na kahon, pero hindi 0 hanggang 4. Tingnan ang simula at ang hakbang.',
+
+  'sign.python.0': 'print: ipinapakita sa screen ang nasa loob ng ( ).',
+  'sign.python.1': 'Text ang nasa loob ng " ". Kapag walang " ", aakalain ng Python na pangalan ito ng variable.',
+  'sign.python.2': 'Comment: paalala para sa tao. Hindi ito binabasa ng Python.',
+  'sign.python.3': 'Input: hinihintay ang ita-type ng tao, tapos itinatago ito sa variable. Laging text ang nakukuha.',
+  'sign.wrong.early@python': 'Ginamit ang name bago pa ito magawa. Tumatakbo ang Python mula sa itaas, at huminto sa linyang iyon.',
+  'sign.fix.0@python': 'Walang " ", kaya hinahanap ng Python ang variable na Kumusta. Wala namang ganoon.',
+
+  'mixer.python.0': 'Dagdag at bawas, gaya sa Math.',
+  'mixer.python.1': '* ang multiply. Hindi x ang gamit sa code.',
+  'mixer.python.2': '/ ang divide at laging may decimal ang sagot. // naman kung buong numero lang ang gusto mo.',
+  'mixer.python.3': '% ang natitira pagkatapos mag-divide. Modulo ang tawag dito.',
+  'mixer.python.4': 'Nauuna ang * / // % bago ang + -. Gumamit ng ( ) para unahin ang gusto mo.',
+
+  'doors.python.0': 'if: papasok dito kapag True ang condition. Naka-indent ang nasa loob, at may : sa dulo.',
+  'doors.python.1': 'elif: pinaikling else if. Susubukan lang ito kapag False ang nauna.',
+  'doors.python.2': 'else: dito papasok kapag False ang lahat.',
+  'doors.python.3': 'Paghahambing: True o False ang sagot. Ang == ay "pareho ba?" at ang != ay "magkaiba ba?"',
+  'doors.python.4': 'and: dapat True pareho. or: kahit isa lang. not: baligtad.',
+  'doors.wrong.1@python': 'False ang unang condition para sa {age}, pero True ang pangalawa. Sa elif siya.',
+
+  'rail.python.0': 'for: isang ikot para sa bawat bilang sa range. Naka-indent ang inuulit.',
+  'rail.python.1': 'range(simula, hangganan, hakbang). Hindi kasama ang mismong hangganan!',
+  'rail.python.2': 'i += 1: dagdagan ng 1 ang i. Walang i++ sa Python.',
+  'rail.python.3': 'while: umuulit habang True ang condition. Ikaw ang magbabago ng i sa loob.',
+  'rail.goal@python': '5 kahon ang kailangan, mula 0 hanggang 4. Buuin ang range. May isang numerong hindi kailangan!',
+  'rail.part.1@python': '2. hangganan',
+  'rail.slot.0@python': 'Una ang simula: ang unang bilang na lalabas.',
+  'rail.slot.1@python': 'Pangalawa ang hangganan: hihinto bago ito maabot, kaya hindi ito kasama.',
+  'rail.slot.2@python': 'Pangatlo ang hakbang: ilan ang idadagdag sa bawat ikot.',
+  'rail.full@python': 'Kumpleto na ang range. Pindutin ang R2 para paandarin.',
+  'rail.held@python': 'Hawak mo ang {v}. Saan ito sa range? Tumingin doon at pindutin ang X.',
+
+  'shelf.learnMsg@python': 'List ang istanteng maraming puwesto. Tumingin sa bawat card at pindutin ang X.',
+  'shelf.python.0': 'List: maraming value sa iisang variable, nasa loob ng [ ].',
+  'shelf.python.1': 'Index: numero ng puwesto. Sa 0 nagsisimula ang bilang, hindi sa 1!',
+  'shelf.python.2': 'len: ilan ang laman. Ang huling index ay len - 1.',
+  'shelf.python.3': 'Dinadaanan ng for ang bawat laman ng list, isa-isa.',
+  'shelf.fix.1@python': '3 ang len, kaya index 3 pa rin ang hinahanap. Lampas ng isa.',
+
+  'machine.learnMsg@python': 'Function ang makinang may pangalan. Tumingin sa bawat card at pindutin ang X.',
+  'machine.python.0': 'def: gumagawa ng function. Isulat nang isang beses at gamitin kahit ilang ulit.',
+  'machine.python.1': 'Parameter: ang pumapasok sa makina. Dito, tatawagin itong n.',
+  'machine.python.2': 'return: ang lumalabas sa makina. Tapos na ang function kapag nakarating dito.',
+  'machine.python.3': 'Pagtawag: isulat ang pangalan at ilagay sa ( ) ang ipapasok.',
+
+  'factory.why.0.0@python': 'Text ang "15", kaya hindi ito madadagdagan ng 1.',
+  'factory.why.0.1@python': "Text pa rin ang '15' kahit iba ang panipi.",
+  'factory.why.2.0@python': 'Hindi kasama ang hangganan, kaya 1 at 2 lang ang lumabas.',
+  'factory.why.2.1@python': 'Nagsimula sa 3 at lampas na agad sa 1, kaya walang ikot at walang lumabas.'
 };

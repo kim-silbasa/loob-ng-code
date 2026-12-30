@@ -21,7 +21,7 @@ function dropCrates(lv, n) {
 }
 function onSlot(lv, i) {
   if (lv.held === null) { sfx.tap(); const v = takeBack(lv, i); return info(lv, v === null ? t('rail.slot.' + i) : t('place.taken', { v: lv.d.parts[v] })); }
-  if (lv.d.fits[lv.held] !== i) return lv.bad({ title: t('ui.wrongTitle'), msg: t('rail.slot.' + i), code: code(lv) });
+  if (lv.d.fits && lv.d.fits[lv.held] !== i) return lv.bad({ title: t('ui.wrongTitle'), msg: t('rail.slot.' + i), code: code(lv) });
   putIn(lv, i); info(lv, t(lv.slot.every(v => v !== null) ? 'rail.full' : 'place.placed'));
 }
 
@@ -50,6 +50,7 @@ export default {
     if (lv.slot.some(v => v === null)) { sfx.bad(); return info(lv, t('rail.notFull')); }
     const r = lv.d.run(lv.slot); dropCrates(lv, r.endless ? PILE : r.count);
     if (r.endless) return lv.bad({ title: t('rail.endlessTitle'), msg: t('rail.endless'), code: code(lv), out: r.out });
+    if (r.why) return lv.bad({ title: t('ui.wrongTitle'), msg: t('rail.wrong.' + r.why), code: code(lv), out: r.out });
     lv.solved({ title: t('ui.okTitle'), msg: t('rail.ok'), code: code(lv), out: r.out });
   },
   startFix(lv) { clearCrates(lv); lv.slots.forEach(p => { p.mesh.visible = false; }); hideTokens(lv); },

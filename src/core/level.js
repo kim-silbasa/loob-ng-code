@@ -5,7 +5,7 @@ import { target, clearTargets } from './targets.js';
 import { sfx } from './audio.js';
 import { scoreFor } from './score.js';
 import { setScore } from '../storage.js';
-import { t } from '../i18n/index.js';
+import { t, setCodeLang } from '../i18n/index.js';
 
 /**
  * Iisang takbo ng lahat ng level: learn -> try -> tried -> fix -> end.
@@ -22,7 +22,7 @@ import { t } from '../i18n/index.js';
 export class Level {
   constructor(def, L, room, onLeave) {
     Object.assign(this, { def, L, room, onLeave, step: 'learn', seen: new Set(), miss: 0, t0: performance.now(), opt: 0, left: 0, shake: 0, belts: [], gears: [], sparks: [], timer: 0 });
-    board.color = L.color; scene.add(boardPanel.mesh); this.factory(); this.buttons(); def.build(this);
+    setCodeLang(L.id); board.color = L.color; scene.add(boardPanel.mesh); this.factory(); this.buttons(); def.build(this);
   }
   factory() {
     const { room, L } = this;
@@ -133,5 +133,5 @@ export class Level {
     });
     this.def.frame(this, time, dt);
   }
-  dispose() { clearTimeout(this.timer); this.room.position.x = 0; scene.remove(boardPanel.mesh); }
+  dispose() { setCodeLang(''); clearTimeout(this.timer); this.room.position.x = 0; scene.remove(boardPanel.mesh); }
 }

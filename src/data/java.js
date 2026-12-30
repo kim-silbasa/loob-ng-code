@@ -28,7 +28,7 @@ export default {
       { label: '//', code: [`// ${w.greetNote}`] },
       { label: 'nextLine', code: ['Scanner in = new Scanner(System.in);', 'String name = in.nextLine();'] }
     ],
-    setup: 'Scanner in = new Scanner(System.in);',
+    setup: ['Scanner in = new Scanner(System.in);'],
     lines: [`System.out.println("${w.askName}");`, 'String name = in.nextLine();', `System.out.println("${w.iAm}" + name);`],
     /** Ana ang sagot ng player. order: ayos ng lines. why: dahilan kung mali */
     run(order) {

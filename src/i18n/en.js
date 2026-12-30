@@ -441,5 +441,59 @@ export default {
   'family.ok': 'One command, different actions: that is polymorphism! Guard inherited, Dancer overrode. Press R2 for the last challenge.',
   'family.fixIntro': 'Chef is a new robot, but it is not accepted as a Robot. Change the code.',
   'family.fix.0': 'Nothing says that Chef is a child of Robot. Which word is missing?',
-  'family.fix.1': 'Good idea, but Java has no word called inherits.'
+  'family.fix.1': 'Good idea, but Java has no word called inherits.',
+
+  'rail.wrong.zero': 'A step of 0? The rail would never move, so Python refused.',
+  'rail.wrong.empty': 'No boxes came out! The step moves away from the stop, so the range has nothing in it.',
+  'rail.wrong.off': 'Boxes came out, but not 0 to 4. Check the start and the step.',
+
+  'sign.python.0': 'print: shows whatever is inside ( ) on the screen.',
+  'sign.python.1': 'Anything inside " " is text. Without " ", Python thinks it is the name of a variable.',
+  'sign.python.2': 'Comment: a note for people. Python does not read it.',
+  'sign.python.3': 'Input: waits for a person to type, then keeps the answer in a variable. The answer is always text.',
+  'sign.wrong.early@python': 'name was used before it was made. Python runs from the top, and it stopped at that line.',
+  'sign.fix.0@python': 'There is no " ", so Python looks for a variable named Hello. There is none.',
+
+  'mixer.python.0': 'Add and subtract, just like in Math.',
+  'mixer.python.1': '* means multiply. Code does not use x.',
+  'mixer.python.2': '/ means divide, and the answer always has a decimal. Use // when you only want the whole number.',
+  'mixer.python.3': '% gives what is left over after dividing. It is called modulo.',
+  'mixer.python.4': '* / // % go before + -. Use ( ) to choose what goes first.',
+
+  'doors.python.0': 'if: go in here when the condition is True. What is inside is indented, and the line ends with :',
+  'doors.python.1': 'elif: short for else if. Only tried when the one before it is False.',
+  'doors.python.2': 'else: go in here when everything is False.',
+  'doors.python.3': 'Comparing: the answer is True or False. == asks "are they the same?" and != asks "are they different?"',
+  'doors.python.4': 'and: both must be True. or: one is enough. not: flips it.',
+  'doors.wrong.1@python': 'The first condition is False for {age}, but the second is True. They go in at elif.',
+
+  'rail.python.0': 'for: one turn for each number in the range. What repeats is indented.',
+  'rail.python.1': 'range(start, stop, step). The stop number itself is not included!',
+  'rail.python.2': 'i += 1: adds 1 to i. Python has no i++.',
+  'rail.python.3': 'while: repeats as long as the condition is True. You change i yourself, inside.',
+  'rail.goal@python': 'We need 5 boxes, from 0 to 4. Build the range. One of the numbers is not needed!',
+  'rail.part.1@python': '2. stop',
+  'rail.slot.0@python': 'The start comes first: the first number to come out.',
+  'rail.slot.1@python': 'The stop is second: it ends before reaching this, so this number is not included.',
+  'rail.slot.2@python': 'The step is third: how much is added on each turn.',
+  'rail.full@python': 'The range is complete. Press R2 to start it.',
+  'rail.held@python': 'You are holding {v}. Where does it go in the range? Look there and press X.',
+
+  'shelf.learnMsg@python': 'A list is a shelf with many spots. Look at each card and press X.',
+  'shelf.python.0': 'List: many values in one variable, inside [ ].',
+  'shelf.python.1': 'Index: the number of a spot. Counting starts at 0, not 1!',
+  'shelf.python.2': 'len: how many things are inside. The last index is len - 1.',
+  'shelf.python.3': 'for visits everything in the list, one at a time.',
+  'shelf.fix.1@python': 'The len is 3, so it still looks for index 3. That is one too far.',
+
+  'machine.learnMsg@python': 'A function is a machine with a name. Look at each card and press X.',
+  'machine.python.0': 'def: makes a function. Write it once and use it as many times as you like.',
+  'machine.python.1': 'Parameter: what goes into the machine. Here, it is called n.',
+  'machine.python.2': 'return: what comes out of the machine. The function ends once it gets here.',
+  'machine.python.3': 'Calling: write the name and put what goes in inside the ( ).',
+
+  'factory.why.0.0@python': '"15" is text, so 1 cannot be added to it.',
+  'factory.why.0.1@python': "'15' is still text, even with different quotes.",
+  'factory.why.2.0@python': 'The stop is not included, so only 1 and 2 came out.',
+  'factory.why.2.1@python': 'It starts at 3, which is already past 1, so there were no turns and nothing came out.'
 };
