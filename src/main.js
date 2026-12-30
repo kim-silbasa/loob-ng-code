@@ -5,13 +5,15 @@ import '@fontsource/lexend/latin-800.css';
 import '@fontsource/ibm-plex-mono/latin-700.css';
 import './styles.css';
 import { scene, cam, look, clear, recenter, updateLook, render, resize, askMotion, startMotion, stopMotion } from './core/view.js';
-import { board, boardPanel, forgetPanels, redrawAll } from './core/panel.js';
+import { board, boardPanel, forgetPanels, redrawAll, whenShown } from './core/panel.js';
 import { clearTargets, updateTargets, pressHover, findTarget, getHover } from './core/targets.js';
 import { calibrate, listen, pad, updatePad } from './core/input.js';
 import { sfx, unlockAudio } from './core/audio.js';
+import { voice } from './core/voice.js';
 import { Level } from './core/level.js';
 import { lobby } from './scenes/lobby.js';
 import { menu } from './scenes/menu.js';
+import { glossary } from './scenes/glossary.js';
 import { getLang, setLang, t } from './i18n/index.js';
 import { load, save } from './storage.js';
 import { refreshStudy } from './study/ui.js';
@@ -22,8 +24,8 @@ const gazing = () => look.vr && !pad.connected; // walang controller: titig ang 
 let cur = null, playing = false, lock = null, toastTimer = 0;
 
 /* ===== paglipat ng lugar: lobby -> menu -> level ===== */
-function go(make) { cur?.dispose(); clear(room); clearTargets(); forgetPanels(boardPanel); cur = make(); }
-const toLobby = () => go(() => lobby(room, { gaze: gazing(), onDoor: L => { sfx.ok(); toMenu(L); recenter(); }, onSwitch: () => { sfx.tap(); useLang(getLang() === 'tl' ? 'en' : 'tl'); toLobby(); } }));
+function go(make) { cur?.dispose(); voice.stop(); clear(room); clearTargets(); forgetPanels(boardPanel); cur = make(); }
+const toLobby = () => go(() => lobby(room, { gaze: gazing(), onDoor: L => { sfx.ok(); toMenu(L); recenter(); }, onGlossary: () => { sfx.ok(); go(() => glossary(room, { onBack: () => { sfx.tap(); toLobby(); } })); recenter(); }, onSwitch: () => { sfx.tap(); useLang(getLang() === 'tl' ? 'en' : 'tl'); toLobby(); } }));
 const toMenu = L => go(() => menu(room, L, { onLevel: def => { sfx.ok(); go(() => new Level(def, L, room, () => toMenu(L))); recenter(); }, onBack: () => { sfx.tap(); toLobby(); } }));
 
 /* ===== wika ===== */
@@ -38,7 +40,7 @@ $('relang').onclick = () => { $('start').hidden = true; $('lang').hidden = false
 /* ===== simula at labas ===== */
 function toast(s) { $('toast').textContent = s; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000); }
 async function begin(vr) {
-  unlockAudio();
+  unlockAudio(); voice.unlock();
   const asked = vr ? askMotion() : null;
   if (vr) document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
   look.vr = vr; playing = true; fps.n = fps.time = 0; fps.low = Infinity; $('start').hidden = true; $('exit').hidden = false; document.activeElement?.blur(); toLobby(); recenter(); resize();
@@ -60,7 +62,7 @@ $('play').onclick = () => begin(false); $('vr').onclick = () => begin(true); $('
 const fps = { n: 0, time: 0, low: Infinity, sec: 0, frames: 0 }; let lastFps = null;
 $('check').onclick = async () => {
   const asked = askMotion(), draw = motion => {
-    const rows = [['https', t(isSecureContext ? 'check.yes' : 'check.no')], ['motion', motion], ['pad', pad.connected ? pad.id : t('check.padNone')], ['fps', lastFps ? t('check.fpsVal', lastFps) : t('check.fpsNone')]];
+    const rows = [['https', t(isSecureContext ? 'check.yes' : 'check.no')], ['motion', motion], ['offline', t(navigator.serviceWorker?.controller ? 'check.yes' : 'check.offlineNo')], ['pad', pad.connected ? pad.id : t('check.padNone')], ['fps', lastFps ? t('check.fpsVal', lastFps) : t('check.fpsNone')]];
     $('report').replaceChildren(...rows.flatMap(([k, v]) => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = t('check.' + k); b.textContent = v; return [a, b]; }));
     $('report').hidden = false;
   };
@@ -86,6 +88,9 @@ function frame(time) {
   updateTargets(dt, playing, gazing());
   cur.frame(time, dt); render();
 }
+
+whenShown(msg => { if (playing) voice.say(msg); });
+if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {}); // para gumana kahit walang internet
 
 useLang(load('lang', 'tl')); toLobby(); resize(); requestAnimationFrame(frame);
 Promise.all(['400 40px Lexend', '700 40px Lexend', '800 40px Lexend', '700 40px "IBM Plex Mono"'].map(f => document.fonts.load(f))).then(redrawAll).catch(() => {});

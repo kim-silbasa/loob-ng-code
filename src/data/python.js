@@ -163,5 +163,65 @@ export default {
       { before: [`${w.allowance} = [50, 20, 30]`], options: [`${w.first} = ${w.allowance}[1]`, `${w.first} = ${w.allowance}[3]`, `${w.first} = ${w.allowance}[0]`], rest: [`print(${w.first})`], correct: 2,
         results: ['20', 'IndexError: list index out of range', '50'] }
     ]
+  }),
+  blueprint: w => ({
+    learn: [
+      { label: 'class', code: ['class Robot:', '    ...'] },
+      { label: '__init__', code: ['def __init__(self, n):', '    self.name = n'] },
+      { label: 'self.name', code: ['self.name = n', 'self.battery = 50'] },
+      { label: `${w.greet}(self)`, code: [`def ${w.greet}(self):`, '    print(self.name)'] },
+      { label: 'Robot( )', code: ['a = Robot("Byte")', 'b = Robot("Bit")'] }
+    ],
+    // Sa Python, nasa loob ng __init__ ang attribute, kaya nauuna ang constructor.
+    parts: ['def __init__(self, n)', 'self.name = n', `def ${w.greet}(self)`, 'Robot("Byte")'],
+    code: has => ['class Robot:', has[0] ? '    def __init__(self, n):' : '    # 1', has[1] ? '        self.name = n' : '        # 2', has[2] ? `    def ${w.greet}(self): print(self.name)` : '    # 3', has[3] ? 'r = Robot("Byte")' : '# 4', `r.${w.greet}()`],
+    out: 'Byte',
+    fix: {
+      before: ['# __init__(self, name, color)'],
+      options: [`r = Robot("${w.red}", "Byte")`, 'r = Robot("Byte")', `r = Robot("Byte", "${w.red}")`],
+      results: [w.red, "TypeError: Robot.__init__() missing 1 required positional argument: 'color'", 'Byte'],
+      rest: ['print(r.name)'], correct: 2
+    }
+  }),
+  vault: () => {
+    const open = ['self.battery = 50', 'self.pin = "1234"', 'def get_battery(self): return self.__battery', 'def set_battery(self, b): self.__battery = b'];
+    const done = ['self.__battery = 50', 'self.__pin = "1234"', open[2], open[3]], line = (has, i) => has[i] ? done[i] : `___ ${open[i]}`;
+    return {
+      members: ['battery', 'pin', 'get_battery()', 'set_battery(b)'], place: [0, 0, 1, 1], bins: ['__ private', 'public'],
+      at: v => v + 2, // may __init__ sa unahan
+      learn: [
+        { label: '__', code: ['self.__battery = 50'] },
+        { label: 'public', code: ['def walk(self): ...'] },
+        { label: 'get', code: ['def get_battery(self):', '    return self.__battery'] },
+        { label: 'set', code: ['def set_battery(self, b):', '    if 0 <= b <= 100: self.__battery = b'] }
+      ],
+      code: has => ['class Robot:', '    def __init__(self):', ...[0, 1].map(i => '        ' + line(has, i)), ...[2, 3].map(i => '    ' + line(has, i))],
+      fix: {
+        before: ['# self.__battery = 50', 'r = Robot()'],
+        options: ['r.__battery = 100', 'r.get_battery() = 100', 'r.set_battery(100)'],
+        results: ['50', "SyntaxError: cannot assign to function call here. Maybe you meant '==' instead of '='?", '100'],
+        rest: ['print(r.get_battery())'], correct: 2
+      }
+    };
+  },
+  family: w => ({
+    learn: [
+      { label: '(Robot)', code: ['class Dancer(Robot): pass'] },
+      { label: 'super', code: ['def __init__(self, n):', '    super().__init__(n)'] },
+      { label: 'act(self)', code: [`def act(self): return "${w.dance}"`] },
+      { label: 'r.act( )', code: ['r = Dancer()', `r.act()   # ${w.dance}`] }
+    ],
+    classes: ['Robot', 'Dancer', 'Guard'],
+    call: who => `${who}().act()`,
+    code: ['class Robot:', '    def act(self): return "Beep"', 'class Dancer(Robot):', `    def act(self): return "${w.dance}"`, 'class Guard(Robot): pass'],
+    hi: [1, 3, 4],
+    answers: ['Beep', w.dance, 'Beep', 'Error'],
+    says: ['Beep', w.dance, 'Beep'],
+    fix: {
+      before: ['class Robot:', '    def act(self): return "Beep"'],
+      options: ['class Chef:', 'class Chef extends Robot:', 'class Chef(Robot):'],
+      results: ["AttributeError: 'Chef' object has no attribute 'act'", 'SyntaxError: invalid syntax', `Beep ${w.cook}`],
+      rest: [`    def cook(self): return "${w.cook}"`, 'r = Chef()', 'print(r.act(), r.cook())'], correct: 2
+    }
   })
 };

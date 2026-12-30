@@ -61,4 +61,7 @@ export const boardPanel = new Panel(6.6, 3.3, 200, (g, w, h) => {
   }
 });
 boardPanel.mesh.position.set(0, 3.8, -6);
-export function show(o) { Object.assign(board, { out: '', bad: false, hi: -1 }, o); boardPanel.redraw(); }
+let onShow = () => {};
+/** Tatawagin tuwing may bagong paliwanag sa screen (para sa boses). */
+export const whenShown = f => { onShow = f; };
+export function show(o) { Object.assign(board, { out: '', bad: false, hi: -1 }, o); boardPanel.redraw(); onShow(board.msg); }

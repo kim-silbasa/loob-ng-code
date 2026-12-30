@@ -18,8 +18,14 @@ test('may text ang mga key na binubuo habang naglalaro', async () => {
   for (const l of ['sign', 'mixer', 'doors', 'rail', 'shelf', 'machine', 'blueprint', 'vault', 'family']) { java[l](w).learn.forEach((_, i) => assert.ok(tl[`${l}.java.${i}`], l + i)); for (const i of [0, 1]) assert.ok(tl[`${l}.fix.${i}`], l); }
   java.factory(w).rounds.forEach((_, n) => ['story.' + n, `why.${n}.0`, `why.${n}.1`].forEach(k => assert.ok(tl['factory.' + k], k)));
 });
-test('kumpleto ang paliwanag sa Python, at may pinapalitan ang bawat key@python', async () => {
-  const py = (await import('../src/data/python.js')).default, { pickWords } = await import('../src/i18n/index.js'), w = pickWords(tl);
-  for (const l of ['sign', 'mixer', 'doors', 'rail', 'shelf', 'machine']) py[l](w).learn.forEach((_, i) => assert.ok(tl[`${l}.python.${i}`], l + i));
+test('kumpleto ang 11 level at paliwanag sa bawat language, at may pinapalitan ang bawat key@language', async () => {
+  const { LANGS } = await import('../src/data/index.js'), { pickWords } = await import('../src/i18n/index.js'), w = pickWords(tl);
+  for (const [id, L] of Object.entries(LANGS)) for (const l of ['sign', 'mixer', 'doors', 'rail', 'shelf', 'machine', 'blueprint', 'vault', 'family']) L[l](w).learn.forEach((_, i) => assert.ok(tl[`${l}.${id}.${i}`], id + l + i));
+  for (const s of [tl, en]) for (const [k, v] of Object.entries(s)) { if (/[.@]javascript/.test(k)) assert.doesNotMatch(v, /\bJava\b/, k); if (/[.@]python/.test(k) && k !== 'family.fix.1@python') assert.doesNotMatch(v, /Java/, k); }
   for (const k in tl) if (k.includes('@')) assert.ok(tl[k.split('@')[0]], k);
+});
+test('may kahulugan ang bawat salita sa glossary, at may linya si Byte', async () => {
+  const { TERMS } = await import('../src/data/glossary.js'); assert.equal(new Set(TERMS.map(x => x[0])).size, 24);
+  for (const [k] of TERMS) assert.ok(tl['term.' + k] && tl[`term.${k}.is`], k);
+  for (const m of ['bad', 'win', 'joke']) for (let i = 0; i < 4; i++) assert.ok(tl[`byte.${m}.${i}`], m + i);
 });

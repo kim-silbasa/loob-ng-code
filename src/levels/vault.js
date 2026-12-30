@@ -9,14 +9,15 @@ import { learnRow, hideLearnRow, startTokens, drop, hideTokens, frameTokens } fr
 
 const code = lv => lv.d.code(lv.d.members.map((_, v) => lv.inside.has(v)));
 const all = lv => lv.inside.size === lv.d.members.length;
+const line = (lv, v) => lv.d.at?.(v) ?? v + 1; // linya ng member sa code
 const info = (lv, msg) => show({ title: t('vault.tryTitle'), msg, code: code(lv) });
 
 function onBin(lv, i) {
   if (lv.held === null) { sfx.tap(); return info(lv, t(all(lv) ? 'vault.full' : 'vault.bin.' + i)); }
   const v = lv.held;
-  if (lv.d.place[v] !== i) return lv.bad({ title: t(i ? 'vault.leakTitle' : 'vault.stuckTitle'), msg: t('vault.wrong.' + v), code: code(lv), hi: v + 1 });
+  if (lv.d.place[v] !== i) return lv.bad({ title: t(i ? 'vault.leakTitle' : 'vault.stuckTitle'), msg: t('vault.wrong.' + v), code: code(lv), hi: line(lv, v) });
   lv.inside.add(v); lv.held = null; sfx.ok(); lv.counts[i]++; lv.signs[i].redraw();
-  show({ title: t('vault.tryTitle'), msg: t(all(lv) ? 'vault.full' : 'place.placed'), code: code(lv), hi: v + 1 });
+  show({ title: t('vault.tryTitle'), msg: t(all(lv) ? 'vault.full' : 'place.placed'), code: code(lv), hi: line(lv, v) });
 }
 
 export default {
@@ -29,13 +30,13 @@ export default {
   },
   startTry(lv) {
     hideLearnRow(lv);
-    ['private', 'public'].forEach((word, i) => {
+    (lv.d.bins ?? ['private', 'public']).forEach((word, i) => {
       const g = new THREE.Group(); g.position.set(i ? 1.4 : -1.4, .72, -3.8); lv.room.add(g); lv.bins[i] = g;
       const body = cube(2.1, .85, .7, i ? '#8fd3c4' : '#56616e', 0, .42, 0, g);
       if (i) cube(2.2, .08, .8, '#b9763a', 0, .88, 0, g); // counter
       else mesh(new THREE.TorusGeometry(.13, .035, 10, 24), mat('#ffc93c'), .85, .45, .38, g); // hawakan ng kaha
       const p = lv.signs[i] = new Panel(1.45, .62, 240, (c, w, h) => {
-        plate(c, w, h, CREAM, INK, 16); c.textAlign = 'center'; c.fillStyle = INK; c.font = mono(50); c.fillText(word, w / 2, 48);
+        plate(c, w, h, CREAM, INK, 16); c.textAlign = 'center'; c.fillStyle = INK; fit(c, word, mono, 50, w - 36); c.fillText(word, w / 2, 48);
         const s = t('vault.binName.' + i, { n: lv.counts[i] }); c.fillStyle = '#a5301a'; fit(c, s, sans, 34, w - 36); c.fillText(s, w / 2, 104);
       });
       p.mesh.position.set(-.12, .43, .37); g.add(p.mesh);

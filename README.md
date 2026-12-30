@@ -5,6 +5,8 @@ HTML, CSS, JavaScript at Three.js. Tagalog o English; Java, JavaScript o Python.
 
 **Laruin:** https://kim-silbasa.github.io/loob-ng-code/
 
+11 level sa bawat language: 8 basics at 3 OOP (bukas ang OOP kapag tapos ang Level 8). May glossary, si Byte na gabay, at boses.
+
 ## Patakbuhin
 
 ```
@@ -12,7 +14,7 @@ npm install      # unang beses lang
 npm run dev      # sa laptop: buksan ang http://localhost:5173
 npm run phone    # sa phone: buksan ang Network address (https)
 npm test         # mabilis na test (kasama ang totoong javac kung may JDK)
-npm run play     # nilalaro ang buong laro sa Chrome (mga 1 minuto); screenshots sa tests/output
+npm run play     # nilalaro ang buong laro sa Chrome (mga 4 na minuto); screenshots sa tests/output
 npm run build    # gawa ang dist/ na puwedeng i-upload sa GitHub Pages
 ```
 
@@ -38,6 +40,14 @@ Pinakamadali: buksan ang link sa itaas. Ang mga hakbang sa ibaba ay para sa bers
 | FPS (average / pinakamababa) | | |
 | Nababasa ang malaking screen at mga kahon? | | |
 | Doble ang tingin o nahilo? | | |
+
+## Walang internet (offline)
+
+Buksan ang link nang isang beses habang may internet, hintaying mag-load, tapos i-reload. Mula noon, bubukas ito kahit walang internet. Tingnan sa **Suriin ang phone**: dapat "Gumagana" ang Offline. Gawin ito sa bawat phone bago ang defense.
+
+## Boses
+
+Pindutin ang **Boses** sa lobby para basahin ang bawat paliwanag. Boses ng phone ang gamit, kaya kailangang may Filipino na boses ang phone para sa Tagalog. Kapag wala, "Walang boses dito" ang nakasulat. Sarado ito sa simula. Sa actual testing, gawing pareho ang setting para sa lahat ng kalahok.
 
 ## Controls
 

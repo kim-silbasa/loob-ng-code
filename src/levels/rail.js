@@ -55,7 +55,7 @@ export default {
   },
   startFix(lv) { clearCrates(lv); lv.slots.forEach(p => { p.mesh.visible = false; }); hideTokens(lv); },
   fix: lv => ({ ...lv.d.fix, intro: t('rail.fixIntro'), why: i => t(`rail.fix.${i}`) }),
-  onFix(lv, i) { dropCrates(lv, lv.d.fix.results[i].split(' ').length); },
+  onFix(lv, i) { dropCrates(lv, lv.d.fix.results[i].split(/[ |]+/).length); },
   release(lv) { if (!drop(lv)) return false; info(lv, t('place.dropped')); return true; },
   frame(lv, time, dt) { frameTokens(lv, time); lv.crates.forEach(c => { c.position.y = Math.max(c.userData.floor, c.position.y - dt * 6); }); }
 };

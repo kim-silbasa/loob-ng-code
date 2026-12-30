@@ -26,7 +26,7 @@ export default {
     hideLearnRow(lv);
     lv.d.classes.forEach((who, i) => {
       const p = new Panel(1.75, .62, 240, (c, w, h) => {
-        plate(c, w, h, CREAM, lv.L.color, 16); c.textAlign = 'center'; const s = `new ${who}().act()`; c.fillStyle = INK; fit(c, s, mono, 42, w - 36); c.fillText(s, w / 2, 48);
+        plate(c, w, h, CREAM, lv.L.color, 16); c.textAlign = 'center'; const s = lv.d.call?.(who) ?? `new ${who}().act()`; c.fillStyle = INK; fit(c, s, mono, 42, w - 36); c.fillText(s, w / 2, 48);
         const a = said(lv, i); c.fillStyle = a ? '#a5301a' : '#6b6049'; c.font = a ? sans(42) : sans(32, 400); c.fillText(a ?? t('place.empty'), w / 2, 104);
       });
       p.mesh.position.set(X(i) * .95, 1.12, -3.5); lv.room.add(p.mesh); lv.slots[i] = p;

@@ -3,6 +3,7 @@ import { mesh, cube, mat, calm, scene } from './view.js';
 import { Panel, INK, CREAM, GOLD, board, boardPanel, show, plate, fit, sans, mono } from './panel.js';
 import { target, clearTargets } from './targets.js';
 import { sfx } from './audio.js';
+import { Byte } from './byte.js';
 import { scoreFor } from './score.js';
 import { setScore } from '../storage.js';
 import { t, setCodeLang } from '../i18n/index.js';
@@ -22,7 +23,7 @@ import { t, setCodeLang } from '../i18n/index.js';
 export class Level {
   constructor(def, L, room, onLeave) {
     Object.assign(this, { def, L, room, onLeave, step: 'learn', seen: new Set(), miss: 0, t0: performance.now(), opt: 0, left: 0, shake: 0, belts: [], gears: [], sparks: [], timer: 0 });
-    setCodeLang(L.id); board.color = L.color; scene.add(boardPanel.mesh); this.factory(); this.buttons(); def.build(this);
+    setCodeLang(L.id); board.color = L.color; scene.add(boardPanel.mesh); this.factory(); this.buttons(); this.byte = new Byte(room, [3.95, 3.35, -5.1]); def.build(this);
   }
   factory() {
     const { room, L } = this;
@@ -60,8 +61,8 @@ export class Level {
     show({ title, msg, code: [t('ui.example'), ...code], out: this.seen.size < total ? t('ui.seen', { n: this.seen.size, total }) : t('ui.seenAll') });
   }
   bad(o) { this.miss++; this.hint(o); }
-  hint(o) { sfx.bad(); this.shake = 1; show({ bad: true, ...o }); }
-  solved(o) { this.setStep('tried'); this.onlyButtons(); sfx.win(); this.burst(); show(o); }
+  hint(o) { sfx.bad(); this.shake = 1; this.byte.react('bad'); show({ bad: true, ...o }); }
+  solved(o) { this.setStep('tried'); this.onlyButtons(); sfx.win(); this.burst(); this.byte.react('win'); show(o); }
 
   run() {
     if (this.step === 'learn') {
@@ -97,13 +98,13 @@ export class Level {
   }
   testFix() {
     this.def.onFix?.(this, this.choice);
-    if (this.choice !== this.f.correct) { this.miss++; sfx.bad(); this.shake = 1; this.fixInfo(this.f.why(this.choice), this.f.results[this.choice], true); return; }
+    if (this.choice !== this.f.correct) { this.miss++; sfx.bad(); this.shake = 1; this.byte.react('bad'); this.fixInfo(this.f.why(this.choice), this.f.results[this.choice], true); return; }
     this.def.onRound?.(this, this.round);
-    if (++this.round < this.rounds.length) { sfx.win(); this.nextBug(); } else this.finish();
+    if (++this.round < this.rounds.length) { sfx.win(); this.byte.react('win'); this.nextBug(); } else this.finish();
   }
   finish() {
     const sec = Math.round((performance.now() - this.t0) / 1000), score = scoreFor(this.miss);
-    this.setStep('end'); this.onlyButtons(); setScore(this.L.id, this.def.n, score, { miss: this.miss, sec }); sfx.win(); this.burst();
+    this.setStep('end'); this.onlyButtons(); setScore(this.L.id, this.def.n, score, { miss: this.miss, sec }); sfx.win(); this.burst(); this.byte.react('win');
     show({ title: t('ui.endTitle', { n: this.def.n }), msg: t('ui.endMsg', { score, miss: this.miss, sec }), code: this.fixCode(), out: this.f.results[this.choice] });
   }
   back() {
@@ -131,7 +132,7 @@ export class Level {
       if (m.position.y > 0) return true;
       this.room.remove(m); m.geometry.dispose(); m.material.dispose(); return false;
     });
-    this.def.frame(this, time, dt);
+    this.byte.frame(time, dt); this.def.frame(this, time, dt);
   }
   dispose() { setCodeLang(''); clearTimeout(this.timer); this.room.position.x = 0; scene.remove(boardPanel.mesh); }
 }
