@@ -68,7 +68,7 @@ function finishTest(p, kind) {
 }
 
 /* ===== pahina ng researcher ===== */
-const csvFile = () => { const d = new Date(), pad = n => String(n).padStart(2, '0'); return new File(['\ufeff' + toCSV(Object.values(study.all.people))], `loob-ng-code-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.csv`, { type: 'text/csv' }); };
+const csvFile = () => { const d = new Date(), pad = n => String(n).padStart(2, '0'); return new File(['\ufeff' + toCSV(Object.values(study.all.people))], `inside-the-code-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.csv`, { type: 'text/csv' }); };
 function download() { const f = csvFile(), url = URL.createObjectURL(f); el('a', { href: url, download: f.name }).click(); setTimeout(() => URL.revokeObjectURL(url), 10000); }
 function researcher() {
   const people = Object.values(study.all.people), none = !people.length, score = x => scoreTest(x) ?? (x ? '...' : '-');

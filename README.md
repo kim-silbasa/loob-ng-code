@@ -1,4 +1,4 @@
-# Loob ng Code
+# Inside the Code
 
 Phone VR game na nagtuturo ng programming: nasa loob ka ng tumatakbong code.
 HTML, CSS, JavaScript at Three.js. Tagalog o English; Java, JavaScript o Python.

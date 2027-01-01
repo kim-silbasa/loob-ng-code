@@ -51,6 +51,7 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #2f6663;font-var
 /* si Byte na nakasilip sa gilid: maliit sa taas kapag phone, malaki kapag may puwang sa gilid */
 .cover{overflow-x:hidden}
 .cover>.peek{position:absolute;top:14px;right:0;width:96px;max-width:none;margin:0;padding:0}
+@media (max-width:700px){.cover h1{max-width:calc(100% - 96px)}}
 .peek button{display:block;width:100%;padding:0;background:none;border-radius:16px;transform:translateX(22%) rotate(-12deg);transform-origin:100% 100%;animation:silip 7s ease-in-out infinite}
 .peek svg{display:block;width:100%;overflow:visible}
 .peek .say{position:absolute;right:88px;top:8px;width:166px;margin:0;padding:10px 14px;border-radius:12px;background:#fff6df;color:#0d3f3d;font-size:14px;line-height:1.35;font-weight:700}

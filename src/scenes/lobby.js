@@ -12,7 +12,7 @@ import { t } from '../i18n/index.js';
 
 export function lobby(room, { onDoor, onSwitch, onGlossary, onHelp, gaze }) {
   const head = new Panel(4.4, .95, 200, (g, w) => {
-    g.textAlign = 'center'; g.fillStyle = CREAM; g.font = sans(80, 800); g.fillText('Loob ng Code', w / 2, 60);
+    g.textAlign = 'center'; g.fillStyle = CREAM; g.font = sans(80, 800); g.fillText('Inside the Code', w / 2, 60);
     const help = t(gaze ? 'lobby.helpGaze' : 'lobby.help'); fit(g, help, s => sans(s, 400), 42, w - 20); g.fillText(help, w / 2, 142);
   });
   head.mesh.position.set(0, 4.25, -5); room.add(head.mesh);
