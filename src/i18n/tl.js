@@ -360,7 +360,7 @@ export default {
   'quiz.16.c': 'Dapat String ang age',
   'quiz.16.d': 'Kulang ng else',
 
-  'menu.locked': 'Tapusin ang Level 8',
+  'menu.locked': 'Tapusin ang Level {n}',
 
   'word.greet': 'bati',
   'word.red': 'Pula',
@@ -818,5 +818,28 @@ export default {
   'glossary.hidden': 'Dito, sapat nang tawagin ang {call} kahit hindi mo nakikita ang code sa loob.',
   'term.array@java': 'Array',
   'term.array@javascript': 'Array',
-  'term.array@python': 'List'
+  'term.array@python': 'List',
+
+  'start.ios': 'Sa iPhone: pindutin ang Share, tapos Add to Home Screen. Doon buksan ang laro para buong screen ang VR.',
+  'lobby.controls': 'Paano maglaro',
+  'ui.nextOpen': 'Bukas na ang Level {n}!',
+  'ui.unlocked': 'Bukas na ang Chapter 2: OOP!',
+  'tutorial.title': 'Paano maglaro',
+  'tutorial.skip': 'Laktawan: O',
+  'tutorial.x': 'Ang bilog sa gitna ang turo mo. Itapat ito sa dilaw na kahon, tapos pindutin ang X. Sa laptop: i-click o Enter.',
+  'tutorial.xGaze': 'Ang bilog sa gitna ang turo mo. Titigan ang dilaw na kahon nang 2 segundo.',
+  'tutorial.run': 'Ang galing! R2 ang nagpapatakbo ng code at nagpapatuloy. Pindutin ito. Sa laptop: R.',
+  'tutorial.runGaze': 'Ang galing! Lumingon sa kanan at titigan ang Susunod. Ito ang nagpapatakbo ng code.',
+  'tutorial.swap': 'Umandar! Ganito magpalit ng code: pindutin ang kaliwa o kanan sa D-pad hanggang maging handa si Byte.',
+  'tutorial.swapGaze': 'Umandar! Ganito magpalit ng code: titigan ang plaka hanggang maging handa si Byte.',
+  'tutorial.o': 'Handa na! O ang bumabalik at nagbibitaw ng hawak. Pindutin ito para pumasok sa pabrika. Sa laptop: O.',
+  'tutorial.oGaze': 'Handa na! Lumingon sa kaliwa at titigan ang Bumalik para pumasok sa pabrika.',
+  'tutorial.sleepy': 'Inaantok si Byte',
+  'tutorial.hungry': 'Gutom si Byte',
+  'tutorial.ready': 'Handa na si Byte!',
+  'ending.title': 'Natapos mo ang {name}!',
+  'ending.msg': 'Nakalabas ka sa loob ng code! Naayos mo ang {total} level, mula print hanggang OOP. Gumagana na ulit ang pabrika dahil sa iyo.',
+  'ending.score': 'Average na score: {avg}/100',
+  'ending.perfect': 'Perfect na level: {n} sa {total}',
+  'ending.next': 'Subukan naman ang ibang language!'
 };

@@ -360,7 +360,7 @@ export default {
   'quiz.16.c': 'age should be a String',
   'quiz.16.d': 'The else is missing',
 
-  'menu.locked': 'Finish Level 8',
+  'menu.locked': 'Finish Level {n}',
 
   'word.greet': 'greet',
   'word.red': 'Red',
@@ -818,5 +818,28 @@ export default {
   'glossary.hidden': 'Here, calling {call} is enough, even if you do not see the code inside.',
   'term.array@java': 'Array',
   'term.array@javascript': 'Array',
-  'term.array@python': 'List'
+  'term.array@python': 'List',
+
+  'start.ios': 'On iPhone: tap Share, then Add to Home Screen. Open the game from there so VR fills the screen.',
+  'lobby.controls': 'How to play',
+  'ui.nextOpen': 'Level {n} is now open!',
+  'ui.unlocked': 'Chapter 2: OOP is now open!',
+  'tutorial.title': 'How to play',
+  'tutorial.skip': 'Skip: O',
+  'tutorial.x': 'The circle in the middle is your pointer. Aim it at the yellow box, then press X. On a laptop: click or Enter.',
+  'tutorial.xGaze': 'The circle in the middle is your pointer. Stare at the yellow box for 2 seconds.',
+  'tutorial.run': 'Great! R2 runs the code and moves on. Press it. On a laptop: R.',
+  'tutorial.runGaze': 'Great! Turn right and stare at Next. That one runs the code.',
+  'tutorial.swap': 'It works! This is how you change code: press left or right on the D-pad until Byte is ready.',
+  'tutorial.swapGaze': 'It works! This is how you change code: stare at the plate until Byte is ready.',
+  'tutorial.o': 'Ready! O goes back and drops what you hold. Press it to enter the factory. On a laptop: O.',
+  'tutorial.oGaze': 'Ready! Turn left and stare at Back to enter the factory.',
+  'tutorial.sleepy': 'Byte is sleepy',
+  'tutorial.hungry': 'Byte is hungry',
+  'tutorial.ready': 'Byte is ready!',
+  'ending.title': 'You finished {name}!',
+  'ending.msg': 'You made it out of the code! You fixed {total} levels, from print to OOP. The factory works again because of you.',
+  'ending.score': 'Average score: {avg}/100',
+  'ending.perfect': 'Perfect levels: {n} of {total}',
+  'ending.next': 'Now try another language!'
 };

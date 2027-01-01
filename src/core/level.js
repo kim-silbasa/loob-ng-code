@@ -5,7 +5,7 @@ import { target, clearTargets } from './targets.js';
 import { sfx } from './audio.js';
 import { Byte } from './byte.js';
 import { scoreFor } from './score.js';
-import { setScore } from '../storage.js';
+import { setScore, countDone } from '../storage.js';
 import { cardPages } from './lesson.js';
 import { t, setCodeLang } from '../i18n/index.js';
 
@@ -111,9 +111,12 @@ export class Level {
     if (++this.round < this.rounds.length) { sfx.win(); this.byte.react('win'); this.nextBug(); } else this.finish();
   }
   finish() {
-    const sec = Math.round((performance.now() - this.t0) / 1000), score = scoreFor(this.miss);
-    this.setStep('end'); this.onlyButtons(); setScore(this.L.id, this.def.n, score, { miss: this.miss, sec }); sfx.win(); this.burst(); this.byte.react('win');
-    show({ title: t('ui.endTitle', { n: this.def.n }), msg: t('ui.endMsg', { score, miss: this.miss, sec }), code: this.fixCode(), out: this.f.results[this.choice] });
+    const sec = Math.round((performance.now() - this.t0) / 1000), score = scoreFor(this.miss), before = countDone(this.L.id);
+    this.setStep('end'); this.onlyButtons(); setScore(this.L.id, this.def.n, score, { miss: this.miss, sec });
+    const done = countDone(this.L.id), fresh = done > before, n = this.def.n;
+    this.completed = fresh && done === 11; // 11 = lahat ng level; may ending
+    sfx.win(); this.burst(); this.byte.react('win');
+    show({ title: t('ui.endTitle', { n: this.def.n }), msg: t('ui.endMsg', { score, miss: this.miss, sec }) + (!fresh || n === 11 ? '' : ' ' + (n === 8 ? t('ui.unlocked') : t('ui.nextOpen', { n: n + 1 }))), code: this.fixCode(), out: this.f.results[this.choice] });
   }
   back() {
     if (this.step === 'try' && this.def.release(this)) return;

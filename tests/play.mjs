@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:f
 import { spawn } from 'node:child_process';
 import assert from 'node:assert/strict';
 
-const PARTS = ['boxes', 'levels', 'late', 'oop', 'python', 'js', 'oopjs', 'ooppy', 'vr', 'study', 'extra'];
+const PARTS = ['start', 'boxes', 'levels', 'late', 'oop', 'python', 'js', 'oopjs', 'ooppy', 'vr', 'study', 'extra'];
 if (!process.argv[2]) {
   const jobs = PARTS.flatMap(p => ['tl', 'en'].map(l => [l, p])); let failed = 0;
   const worker = async () => { for (let j; (j = jobs.shift());) failed += await new Promise(r => spawn(process.execPath, [process.argv[1], ...j], { stdio: 'inherit' }).on('exit', c => r(c ? 1 : 0))); };
@@ -36,12 +36,34 @@ try {
   const choose = async i => { for (let n = 0; n < 3; n++) if ((await st()).choice === i) return; else await press('right'); assert.equal((await st()).choice, i); };
   const shot = async n => { await page.setViewport(big); await new Promise(r => setTimeout(r, 300)); await page.screenshot({ path: `${out}/${lang}-${n}.png` }); await page.setViewport(small); };
 
+  if (part !== 'start') await page.evaluate(() => localStorage.setItem('loob-tutorial', 'true'));
+  // isa-isang nagbubukas ang mga level, kaya inihahanda rito ang mga natapos na bago ang susubukan
+  const had = { boxes: [1], vr: [1], extra: [1, 6], levels: [2], python: [2], js: [2], late: [4], oop: [8], oopjs: [8], ooppy: [8] }[part];
+  if (had) await page.evaluate(ns => { const p = () => Object.fromEntries(ns.map(n => [n, 70])); localStorage.setItem('loob-progress', JSON.stringify({ java: p(), javascript: p(), python: p() })); }, had);
+  const closed = async n => assert.equal((await pick('level-' + n)).scene, 'menu', 'dapat naka-lock: ' + n);
   await page.click(`[data-lang=${lang}]`);
+  if (part === 'start') {
+    await page.click('#play'); await page.evaluate(() => { document.getElementById('toast').hidden = true; });
+    let s = await st(); assert.equal(s.scene, 'tutorial'); assert.equal(s.step, 'x'); await shot('tutorial-x'); assert.equal((await press('run')).step, 'x');
+    assert.equal((await pick('box')).step, 'run'); assert.equal((await press('run')).step, 'swap'); await page.evaluate(() => loob.press('center')); await shot('tutorial-swap');
+    await press('right'); assert.equal((await press('right')).step, 'o'); assert.equal((await press('o')).scene, 'lobby');
+    await page.click('#exit'); await page.click('#play'); assert.equal((await st()).scene, 'lobby'); // isang beses lang nang kusa
+    assert.equal((await pick('help')).scene, 'tutorial'); assert.equal((await press('o')).scene, 'lobby'); await shot('lobby-new');
+    // titig lang sa VR, sukat ng phone
+    await page.evaluate(() => localStorage.removeItem('loob-tutorial')); await page.click('#exit'); await page.click('#vr');
+    for (const [id, next] of [['box', 'run'], ['run', 'swap'], ['swap', 'o']]) { await page.evaluate(i => loob.aim(i), id); await page.waitForFunction(n => loob.state.step === n, { timeout: 20000 }, next); }
+    await page.evaluate(() => loob.aim('back')); await page.waitForFunction(() => loob.state.scene === 'lobby', { timeout: 20000 }); await page.click('#exit');
+    // ending: 10 level na ang tapos, kulang ng Level 7; at abiso ng Chapter 2 sa Level 8
+    await page.evaluate(() => localStorage.setItem('loob-progress', JSON.stringify({ java: Object.fromEntries([1, 2, 3, 4, 5, 6, 8, 9, 10, 11].map(n => [n, n < 5 ? 100 : 80])), python: { 7: 70 } }))); await page.click('#play'); await pick('door-java'); await pick('level-7');
+    while (!/R2/.test((await press('run')).out)); await press('run'); for (const [v, i] of [[1, 0], [2, 1]]) { await pick('tok-' + v); await pick('slot-' + i); } await press('run'); await press('run'); await choose(2); await press('run');
+    s = await press('run'); assert.equal(s.scene, 'ending'); assert.match(s.code[0], /89\/100/); await new Promise(r => setTimeout(r, 400)); await shot('ending'); assert.equal((await press('run')).scene, 'menu');
+    await press('o'); await pick('door-python'); await pick('level-8'); await press('run'); for (let n = 0; n < 4; n++) { await choose(2); s = await press('run'); } assert.match(s.msg, /Chapter 2/); assert.equal((await press('run')).scene, 'menu');
+  }
   if (part === 'boxes') {
   await shot('start'); await page.click('#play'); await page.evaluate(() => { document.getElementById('toast').hidden = true; }); await shot('lobby');
   for (const L of ['java', 'javascript', 'python']) {
     await pick('door-' + L); if (L === 'java') await shot('menu');
-    assert.equal((await pick('level-9')).scene, 'menu');
+    for (const n of [3, 4, 9]) await closed(n);
     let s = await pick('level-2'); assert.equal(s.step, 'learn');
     assert.equal((await press('run')).step, 'learn');
     // nabuksan na ng R2 ang unang card; X at R2, parehong nagbubukas ng susunod na pahina
@@ -62,8 +84,8 @@ try {
     s = await press('run'); assert.equal(s.step, 'tried', JSON.stringify(s));
     s = await press('run'); assert.equal(s.step, 'fix'); await shot(L + '-fix');
     await choose(1); assert.equal((await press('run')).miss, 2);
-    await choose(2); s = await press('run'); assert.equal(s.step, 'end'); assert.match(s.msg, /80\/100/); await shot(L + '-end');
-    assert.equal((await press('run')).scene, 'menu'); await press('o');
+    await choose(2); s = await press('run'); assert.equal(s.step, 'end'); assert.match(s.msg, /80\/100.*Level 3/); await shot(L + '-end');
+    assert.equal((await press('run')).scene, 'menu'); await closed(4); if (L === 'java') await shot('menu-next'); assert.equal((await pick('level-3')).step, 'learn'); await press('o'); await press('o'); await press('o');
   }
   // paglipat ng wika sa lobby
   const title = await page.evaluate(() => document.documentElement.lang); await pick('switch');
@@ -71,7 +93,6 @@ try {
   }
 
   if (['levels', 'late', 'oop', 'python', 'js', 'oopjs', 'ooppy'].includes(part)) {
-    if (part.startsWith('oop')) await page.evaluate(() => localStorage.setItem('loob-progress', JSON.stringify({ java: { 8: 70 }, javascript: { 8: 70 }, python: { 8: 70 } }))); // tapos na ang Level 8
     await page.click('#play'); await page.evaluate(() => { document.getElementById('toast').hidden = true; });
     await pick(/py/.test(part) ? 'door-python' : /js/.test(part) ? 'door-javascript' : 'door-java');
     // paliwanag -> gawin; ibabalik ang state pagkatapos ng R2
@@ -114,7 +135,7 @@ try {
       for (let n = 0; n < 4; n++) { await seen(); if (n === 1) await center('8-bug2'); await press('run'); await choose(1); await press('run'); await seen(); await choose(2); s = await press('run'); }
       assert.equal(s.step, 'end'); assert.equal((await press('run')).scene, 'menu');
     } else if (part === 'late') {
-      await open(5, 4);
+      await closed(6); await open(5, 4);
       await pick('tok-0'); assert.equal((await pick('slot-1')).miss, 1); await pick('slot-0'); await put(1, 1); await put(3, 2);
       s = await press('run'); assert.equal(s.miss, 2); assert.match(s.out, /-1/); await new Promise(r => setTimeout(r, 2500)); await center('5-endless');
       await put(2, 2); s = await press('run'); assert.equal(s.step, 'tried', JSON.stringify(s)); await new Promise(r => setTimeout(r, 1500)); await center('5-solved'); await fix(5, 2);
@@ -132,7 +153,7 @@ try {
       }
       assert.equal(s.step, 'end'); assert.equal(s.miss, 9); assert.match(s.msg, /40\/100/); await center('8-end'); assert.equal((await press('run')).scene, 'menu');
     } else if (part.startsWith('oop')) {
-      await shot('menu-open'); await open(9, 5);
+      await shot('menu-open'); await closed(10); await closed(11); await open(9, 5);
       await pick('tok-2'); s = await pick('slot-1'); assert.equal(s.miss, 1); await pick('slot-2');
       for (const i of [0, 1, 3]) await put(i, i);
       s = await press('run'); assert.equal(s.step, 'tried', JSON.stringify(s)); assert.equal(s.out, 'Byte'); await center('9-solved'); await fix(9, 1);
@@ -182,8 +203,8 @@ try {
     assert.equal(Object.values((await saved()).pre.answers).filter(a => a === 0).length, 5);
     await hit('#study .row button'); assert.equal(await vis('#play'), true);
     await page.setViewport(small); await page.click('#play');
-    await pick('door-java'); await pick('level-7'); while (!/R2/.test((await press('run')).out)); await press('run');
-    for (const [v, i] of [[1, 0], [2, 1]]) { await pick('tok-' + v); await pick('slot-' + i); }
+    await pick('door-java'); await closed(2); await closed(7); await pick('level-1'); while (!/R2/.test((await press('run')).out)); await press('run');
+    for (const [v, i] of [[0, 0], [1, 1], [2, 2]]) { await pick('tok-' + v); await pick('slot-' + i); }
     await press('run'); await press('run'); await choose(2); assert.equal((await press('run')).step, 'end');
     await page.click('#exit'); assert.equal(await vis('#toast'), false); await phone('menu');
     await hit('#testing button'); assert.equal(await vis('#study'), false); await hit('#testing button'); // kulang pa ng level: dalawang pindot
@@ -196,7 +217,7 @@ try {
     const csv = readFileSync(`${dir}/${readdirSync(dir)[0]}`, 'utf8'); assert.equal(csv[0], '\ufeff');
     const [head, row] = csv.slice(1).trim().split('\r\n').map(l => l.split(',')), got = Object.fromEntries(head.map((h, i) => [h, row[i]]));
     assert.equal(head.length, row.length);
-    for (const [k, v] of Object.entries({ code: 'K-TEST', pre_lang: lang, pre_score: '5', post_score: '13', gain: '8', levels_done: '1', l7_first: '100', l7_tries: '1', l1_first: '' })) assert.equal(got[k], v, k);
+    for (const [k, v] of Object.entries({ code: 'K-TEST', pre_lang: lang, pre_score: '5', post_score: '13', gain: '8', levels_done: '1', l1_first: '100', l1_tries: '1', l7_first: '' })) assert.equal(got[k], v, k);
     assert.equal(head.filter((h, i) => h.startsWith('pre_q') && row[i] === '1').length, 5);
     await hit('.danger'); assert.equal(await page.$$eval('tbody tr', x => x.length), 1); await hit('.danger'); assert.equal(await page.$$eval('tbody tr', x => x.length), 0);
   }
@@ -242,6 +263,7 @@ try {
   await page.waitForFunction(() => loob.state.scene === 'menu', { timeout: 20000 });
   await page.evaluate(() => loob.aim('level-2')); await page.waitForFunction(() => loob.state.step === 'learn', { timeout: 20000 });
   await page.evaluate(() => { document.getElementById('toast').hidden = true; }); await page.evaluate(() => { loob.press('run'); loob.press('run'); }); await shot('vr');
+  await page.setViewport({ width: 844, height: 390, deviceScaleFactor: 2 }); await new Promise(r => setTimeout(r, 300)); await page.screenshot({ path: `${out}/${lang}-vr-phone.png` }); await page.setViewport(small);
   // galaw ng ulo: nakatayong phone, tapos 52 degrees pakaliwa papunta sa Bumalik
   await page.evaluate(() => { window.turn = a => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: a, beta: 90, gamma: 0 })); loob.press('center'); turn(100); });
   await new Promise(r => setTimeout(r, 400)); assert.equal(await page.evaluate(() => loob.hover), undefined);

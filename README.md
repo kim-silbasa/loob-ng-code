@@ -5,7 +5,7 @@ HTML, CSS, JavaScript at Three.js. Tagalog o English; Java, JavaScript o Python.
 
 **Laruin:** https://kim-silbasa.github.io/loob-ng-code/
 
-11 level sa bawat language: 8 basics at 3 OOP (bukas ang OOP kapag tapos ang Level 8). May glossary, si Byte na gabay, at boses.
+11 level sa bawat language: 8 basics at 3 OOP (isa-isang nagbubukas: tapusin muna ang isang level bago ang susunod, hiwalay sa bawat language). May glossary, si Byte na gabay, at boses.
 
 ## Patakbuhin
 
@@ -27,7 +27,8 @@ Pinakamadali: buksan ang link sa itaas. Ang mga hakbang sa ibaba ay para sa bers
 3. Lalabas ang babala tungkol sa certificate dahil sariling gawa ito ng laptop. Magpatuloy (Advanced > Proceed).
 4. Kung hindi bumukas, payagan ang Node.js sa Windows Firewall (Private network).
 5. Pindutin ang **Suriin ang phone** habang iginagalaw ito.
-6. I-pair ang DualSense: hawakan ang Create + PS hanggang kumislap, tapos piliin sa Bluetooth ng phone.
+6. Sa iPhone: Share > **Add to Home Screen**, at doon buksan ang laro para buong screen ang VR. Hiwalay ang nakasave na datos doon at sa Safari, kaya iisa lang ang gamitin sa testing.
+7. I-pair ang DualSense: hawakan ang Create + PS hanggang kumislap, tapos piliin sa Bluetooth ng phone.
 
 ### Itala sa bawat phone
 

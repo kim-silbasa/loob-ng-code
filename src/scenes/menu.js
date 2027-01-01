@@ -16,7 +16,7 @@ export function menu(room, L, { onLevel, onBack }) {
     const p = put(new Panel(1.5, .74, 220, (g, w, h) => {
       plate(g, w, h, open ? CREAM : '#0a3331', open ? L.color : '#2f6663', 20); g.textAlign = 'center';
       const title = `${n}. ${t('level.' + n)}`; g.fillStyle = open ? INK : '#a9c9c3'; fit(g, title, s => sans(s, 800), 42, w - 40); g.fillText(title, w / 2, 58);
-      g.fillStyle = open ? '#a5301a' : '#a9c9c3'; const note = locked ? t('menu.locked') : !open ? t('menu.soon') : score ? t('menu.score', { score }) : t('menu.play'); fit(g, note, sans, 31, w - 40); g.fillText(note, w / 2, 112);
+      g.fillStyle = open ? '#a5301a' : '#a9c9c3'; const note = locked ? t('menu.locked', { n: n - 1 }) : !open ? t('menu.soon') : score ? t('menu.score', { score }) : t('menu.play'); fit(g, note, sans, 31, w - 40); g.fillText(note, w / 2, 112);
     }), a, y);
     target(p.mesh, 'level-' + n, () => open ? onLevel(def) : sfx.bad(), on => p.mesh.scale.setScalar(on ? 1.08 : 1));
   };

@@ -10,7 +10,7 @@ import { voice, whenVoices } from '../core/voice.js';
 import { sfx } from '../core/audio.js';
 import { t } from '../i18n/index.js';
 
-export function lobby(room, { onDoor, onSwitch, onGlossary, gaze }) {
+export function lobby(room, { onDoor, onSwitch, onGlossary, onHelp, gaze }) {
   const head = new Panel(4.4, .95, 200, (g, w) => {
     g.textAlign = 'center'; g.fillStyle = CREAM; g.font = sans(80, 800); g.fillText('Loob ng Code', w / 2, 60);
     const help = t(gaze ? 'lobby.helpGaze' : 'lobby.help'); fit(g, help, s => sans(s, 400), 42, w - 20); g.fillText(help, w / 2, 142);
@@ -40,6 +40,7 @@ export function lobby(room, { onDoor, onSwitch, onGlossary, gaze }) {
   };
   button('glossary', -.6, () => t('lobby.glossary'), onGlossary);
   button('switch', 0, () => t('lobby.switch'), onSwitch);
+  button('help', 1.15, () => t('lobby.controls'), onHelp);
   const sound = button('voice', .6, () => t(!voice.ready ? 'voice.none' : voice.on ? 'voice.on' : 'voice.off'), () => { if (!voice.ready) return sfx.bad(); sfx.tap(); if (voice.toggle()) voice.say(t('voice.hello')); sound.redraw(); });
   whenVoices(() => sound.redraw());
   const byte = new Byte(room, [-3.9, 0, -2.2], 1.1); byte.say(t('byte.hello'));

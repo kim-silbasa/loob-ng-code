@@ -3,7 +3,6 @@ import * as THREE from 'three';
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 
 export const scene = new THREE.Scene();
 scene.background = new THREE.Color('#0d3f3d');
@@ -64,6 +63,7 @@ export function updateLook() {
 }
 
 export function resize() {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight;
   cam.fov = look.vr ? 78 : cam.aspect < 1 ? Math.min(100, 2 * Math.atan(Math.tan(32 * rad) / cam.aspect) / rad) : 68;
   cam.updateProjectionMatrix();

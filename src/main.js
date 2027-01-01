@@ -13,6 +13,8 @@ import { voice } from './core/voice.js';
 import { Level } from './core/level.js';
 import { lobby } from './scenes/lobby.js';
 import { menu } from './scenes/menu.js';
+import { tutorial } from './scenes/tutorial.js';
+import { ending } from './scenes/ending.js';
 import { glossary, glossaryLang } from './scenes/glossary.js';
 import { getLang, setLang, t } from './i18n/index.js';
 import { load, save } from './storage.js';
@@ -25,8 +27,10 @@ let cur = null, under = null, playing = false, lock = null, toastTimer = 0;
 
 /* ===== paglipat ng lugar: lobby -> menu -> level ===== */
 function go(make) { cur?.dispose(); under?.dispose(); under = null; clear(front); room.visible = true; voice.stop(); clear(room); clearTargets(); forgetPanels(boardPanel); cur = make(); }
-const toLobby = () => go(() => lobby(room, { gaze: gazing(), onDoor: L => { sfx.ok(); toMenu(L); recenter(); }, onGlossary: () => { sfx.ok(); toWords(); }, onSwitch: () => { sfx.tap(); useLang(getLang() === 'tl' ? 'en' : 'tl'); toLobby(); } }));
-const toMenu = L => go(() => menu(room, L, { onLevel: def => { sfx.ok(); go(() => new Level(def, L, room, () => toMenu(L), peek)); recenter(); }, onBack: () => { sfx.tap(); toLobby(); } }));
+const toLobby = () => go(() => lobby(room, { gaze: gazing(), onDoor: L => { sfx.ok(); toMenu(L); recenter(); }, onHelp: () => { sfx.ok(); toTutorial(); }, onGlossary: () => { sfx.ok(); toWords(); }, onSwitch: () => { sfx.tap(); useLang(getLang() === 'tl' ? 'en' : 'tl'); toLobby(); } }));
+const toMenu = L => go(() => menu(room, L, { onLevel: def => { sfx.ok(); go(() => new Level(def, L, room, () => (cur.completed ? toEnding(L) : toMenu(L)), peek)); recenter(); }, onBack: () => { sfx.tap(); toLobby(); } }));
+const toEnding = L => { go(() => ending(room, L, { onDone: () => { sfx.tap(); toMenu(L); recenter(); } })); recenter(); };
+const toTutorial = () => { go(() => tutorial(room, { gaze: gazing(), onDone: () => { save('tutorial', true); toLobby(); recenter(); } })); recenter(); };
 const toWords = () => { go(() => glossaryLang(room, { onPick: L => { sfx.ok(); go(() => glossary(room, L, { onBack: () => { sfx.tap(); toWords(); } })); recenter(); }, onBack: () => { sfx.tap(); toLobby(); } })); recenter(); };
 /** Buksan ang glossary sa loob ng level. Nakahinto ang level at babalik sa mismong kinaroroonan. */
 function peek() {
@@ -51,7 +55,7 @@ async function begin(vr) {
   unlockAudio(); voice.unlock();
   const asked = vr ? askMotion() : null;
   if (vr) document.documentElement.requestFullscreen?.().then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
-  look.vr = vr; playing = true; fps.n = fps.time = 0; fps.low = Infinity; $('start').hidden = true; $('exit').hidden = false; document.activeElement?.blur(); toLobby(); recenter(); resize();
+  look.vr = vr; playing = true; fps.n = fps.time = 0; fps.low = Infinity; $('start').hidden = true; $('exit').hidden = false; $('exit').classList.toggle('vr', vr); document.activeElement?.blur(); if (load('tutorial', false)) toLobby(); else toTutorial(); recenter(); resize();
   if (!vr) return toast(t('toast.screen'));
   await asked; if (!playing) return;
   startMotion();
@@ -100,6 +104,7 @@ function frame(time) {
 whenShown(msg => { if (playing) voice.say(msg); });
 if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {}); // para gumana kahit walang internet
 
+$('ios').hidden = !(/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone);
 useLang(load('lang', 'tl')); toLobby(); resize(); requestAnimationFrame(frame);
 Promise.all(['400 40px Lexend', '700 40px Lexend', '800 40px Lexend', '700 40px "IBM Plex Mono"'].map(f => document.fonts.load(f))).then(redrawAll).catch(() => {});
 
