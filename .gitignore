@@ -2,3 +2,5 @@ node_modules/
 dist/
 tests/output/
 .claude/
+papers/
+papers-format/
