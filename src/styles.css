@@ -47,3 +47,18 @@ button:disabled{opacity:.45;cursor:default}
 .scroll{overflow-x:auto;margin-bottom:16px}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #2f6663;font-variant-numeric:tabular-nums}
+
+/* si Byte na nakasilip sa gilid: maliit sa taas kapag phone, malaki kapag may puwang sa gilid */
+.cover{overflow-x:hidden}
+.cover>.peek{position:absolute;top:14px;right:0;width:96px;max-width:none;margin:0;padding:0}
+.peek button{display:block;width:100%;padding:0;background:none;border-radius:16px;transform:translateX(22%) rotate(-12deg);transform-origin:100% 100%;animation:silip 7s ease-in-out infinite}
+.peek svg{display:block;width:100%;overflow:visible}
+.peek .say{position:absolute;right:88px;top:8px;width:166px;margin:0;padding:10px 14px;border-radius:12px;background:#fff6df;color:#0d3f3d;font-size:14px;line-height:1.35;font-weight:700}
+.peek .arm{transform-origin:20px 160px;animation:kaway 7s ease-in-out infinite}
+.peek .eyes{transform-origin:92px 82px;animation:kurap 3.6s infinite}
+@keyframes silip{0%,100%{transform:translateX(34%) rotate(-8deg)}25%,75%{transform:translateX(18%) rotate(-14deg)}}
+@keyframes kaway{0%,28%,62%,100%{transform:none}34%,46%,58%{transform:rotate(-24deg)}40%,52%{transform:rotate(14deg)}}
+@keyframes kurap{0%,94%,100%{transform:none}97%{transform:scaleY(.12)}}
+@media (max-width:700px){#start>div:first-child,#lang>div:first-child{padding-top:136px}}
+@media (min-width:1240px){.cover>.peek{top:max(90px,calc(50vh - 150px));width:clamp(140px,calc(50vw - 490px),290px)}.peek .say{right:16px;top:auto;bottom:calc(100% + 4px);width:190px;font-size:15px}}
+@media (prefers-reduced-motion:reduce){.peek *{animation:none!important}}

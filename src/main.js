@@ -19,6 +19,7 @@ import { glossary, glossaryLang } from './scenes/glossary.js';
 import { getLang, setLang, t } from './i18n/index.js';
 import { load, save } from './storage.js';
 import { refreshStudy } from './study/ui.js';
+import { peek as byteAtEdge } from './peek.js';
 
 const $ = id => document.getElementById(id);
 const room = new THREE.Group(), front = new THREE.Group(); scene.add(room, front); // front: glossary na binuksan sa loob ng level
@@ -105,7 +106,7 @@ whenShown(msg => { if (playing) voice.say(msg); });
 if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {}); // para gumana kahit walang internet
 
 $('ios').hidden = !(/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone);
-useLang(load('lang', 'tl')); toLobby(); resize(); requestAnimationFrame(frame);
+byteAtEdge($('lang'), $('start')); useLang(load('lang', 'tl')); toLobby(); resize(); requestAnimationFrame(frame);
 Promise.all(['400 40px Lexend', '700 40px Lexend', '800 40px Lexend', '700 40px "IBM Plex Mono"'].map(f => document.fonts.load(f))).then(redrawAll).catch(() => {});
 
 /* pang-test: loob.aim('door-java'); loob.press('x') */

@@ -43,6 +43,14 @@ try {
   const closed = async n => assert.equal((await pick('level-' + n)).scene, 'menu', 'dapat naka-lock: ' + n);
   await page.click(`[data-lang=${lang}]`);
   if (part === 'start') {
+    // si Byte sa gilid: nagsasalita, at walang natatakpang button o text sa iba't ibang sukat
+    for (const [name, width, height] of [['laptop', 1365, 627], ['tablet', 1000, 700], ['phone', 390, 780], ['tagilid', 844, 390]]) {
+      await page.setViewport({ width, height }); await page.evaluate(() => { document.querySelector('#start').scrollTop = 0; document.querySelector('#start .peek button').click(); });
+      assert.ok(await page.$eval('#start .say', e => !e.hidden && e.textContent.length > 10)); await page.click('#check'); await new Promise(r => setTimeout(r, 1900)); await page.screenshot({ path: `${out}/${lang}-byte-${name}.png` });
+      const hit = await page.evaluate(() => { const b = document.querySelector('#start .peek button').getBoundingClientRect(); return [...document.querySelectorAll('#start>div:first-child button, #start>div:first-child p, #start h1, #report:not([hidden])')].filter(e => { const q = document.createRange(); q.selectNodeContents(e); const r = (e.id === 'report' || e.tagName === 'BUTTON' ? e : q).getBoundingClientRect(); return r.width && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom; }).map(e => e.id || e.textContent.slice(0, 30)); });
+      assert.deepEqual(hit, [], name); assert.ok(await page.$eval('#start', e => getComputedStyle(e).overflowX === 'hidden'), 'may pahalang na scroll: ' + name);
+    }
+    await page.setViewport(small);
     await page.click('#play'); await page.evaluate(() => { document.getElementById('toast').hidden = true; });
     let s = await st(); assert.equal(s.scene, 'tutorial'); assert.equal(s.step, 'x'); await shot('tutorial-x'); assert.equal((await press('run')).step, 'x');
     assert.equal((await pick('box')).step, 'run'); assert.equal((await press('run')).step, 'swap'); await page.evaluate(() => loob.press('center')); await shot('tutorial-swap');
