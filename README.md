@@ -59,6 +59,7 @@ Pindutin ang **Boses** sa lobby para basahin ang bawat paliwanag. Boses ng phone
 | Palitan ang code | D-pad | Kaliwa, kanan |
 | Tumingin | Ulo o right stick | I-drag ang mouse |
 | Igitna ang tingin | Options | C |
+| Glossary sa loob ng level | Triangle | G |
 
 Walang controller sa VR? Titigan ang bagay nang 2 segundo.
 

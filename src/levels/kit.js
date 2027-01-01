@@ -5,7 +5,7 @@ import { Panel, INK, CREAM, GOLD, plate, fit, mono } from '../core/panel.js';
 import { target, removeTargets, getHover } from '../core/targets.js';
 import { sfx } from '../core/audio.js';
 
-/** Mga card sa riles. items: [{ label, msg, code: [] }] */
+/** Mga card sa riles. items: [{ label }]; nasa core/lesson.js ang laman */
 export function learnRow(lv, items) {
   const row = lv.cards = new THREE.Group(), gap = items.length > 4 ? 1.3 : 1.55, w = gap - .2; lv.room.add(row);
   items.forEach((it, i) => {
@@ -13,7 +13,7 @@ export function learnRow(lv, items) {
     const body = cube(w, .8, .5, lv.L.color, 0, .42, 0, g);
     const p = new Panel(w - .1, .66, 240, (c, cw, ch) => { plate(c, cw, ch, CREAM, INK, 18); c.textAlign = 'center'; c.fillStyle = INK; fit(c, it.label, mono, 58, cw - 36); c.fillText(it.label, cw / 2, ch / 2 + 3); });
     p.mesh.position.set(0, .42, .26); g.add(p.mesh);
-    lv.lessons[i] = () => lv.see(i, it.label, it.msg, it.code);
+    lv.lessons[i] = () => lv.see(i);
     target(body, 'learn-' + i, lv.lessons[i], on => { g.position.y = on ? .8 : .72; });
   });
 }

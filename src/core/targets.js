@@ -13,6 +13,8 @@ ret.renderOrder = ring.renderOrder = 99; scene.add(ret, ring);
 /** Gawing napipili ang isang bagay. repeat: puwedeng ulitin habang nakatitig. */
 export function target(obj, id, press, onHover, { repeat = false } = {}) { Object.assign(obj.userData, { id, press, onHover, repeat }); list.push(obj); return obj; }
 export function clearTargets() { list = []; hover = null; held = 0; fired = false; }
+/** Itabi muna ang mga target habang may ibang nakabukas. Ang ibinabalik na function ang magbabalik sa kanila. */
+export function stashTargets() { hover?.userData.onHover?.(false); const old = list; clearTargets(); return () => { clearTargets(); list = old; }; }
 export const removeTargets = test => { list = list.filter(o => !test(o.userData.id)); if (hover && !list.includes(hover)) hover = null; };
 export const findTarget = id => list.find(o => o.userData.id === id);
 export const getHover = () => hover;

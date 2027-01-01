@@ -30,7 +30,7 @@ export default {
   learnNames: lv => lv.d.learn.map(l => l.label),
   build(lv) {
     lv.d = lv.L.rail(words()); Object.assign(lv, { slot: [null, null, null], held: null, slots: [], crates: [] });
-    learnRow(lv, lv.d.learn.map((l, i) => ({ ...l, msg: t(`rail.${lv.L.id}.${i}`) })));
+    learnRow(lv, lv.d.learn);
     show({ title: t('rail.learnTitle', { name: lv.L.name }), msg: t('rail.learnMsg'), code: lv.d.learn.map(l => l.label) });
   },
   startTry(lv) {

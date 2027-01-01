@@ -9,7 +9,7 @@ export const pad = { connected: false, id: '', text: () => t('pad.none') };
 const say = f => { pad.text = f; document.getElementById('pad').textContent = f(); };
 export const calibrate = () => { cal = ['x', 'o', 'run']; map = { ...DEFAULT }; say(() => t('pad.x')); };
 
-/** act: { x, o, run, left, right, center } */
+/** act: { x, o, run, left, right, center, words } */
 export function updatePad(dt, playing, act, onStart) {
   let p = null; try { p = [...navigator.getGamepads()].find(Boolean); } catch { /* bawal dito */ }
   if (!p) { if (pad.connected) { pad.connected = false; say(() => t('pad.none')); } prev = []; return; }
@@ -24,7 +24,7 @@ export function updatePad(dt, playing, act, onStart) {
   } else if (playing) {
     for (const k of ['x', 'o', 'run']) if (hit(map[k])) act[k]();
     const free = i => !Object.values(map).includes(i);
-    if (hit(14) && free(14)) act.left(); if (hit(15) && free(15)) act.right(); if (hit(9) && free(9)) act.center();
+    if (hit(14) && free(14)) act.left(); if (hit(15) && free(15)) act.right(); if (hit(9) && free(9)) act.center(); if (hit(3) && free(3)) act.words();
     const dz = v => Math.abs(v) > .18 ? v : 0;
     look.yaw -= dz(p.axes[2] || 0) * dt * 1.7; if (!(look.motion && look.vr)) look.pitch -= dz(p.axes[3] || 0) * dt * 1.3;
   } else if (any === map.x) onStart();
@@ -44,7 +44,7 @@ export function listen(isPlaying, act, leave) {
     drag = null;
   });
   addEventListener('pointercancel', () => { drag = null; });
-  const keys = { enter: 'x', ' ': 'x', x: 'x', o: 'o', backspace: 'o', r: 'run', arrowleft: 'left', arrowright: 'right', c: 'center' };
+  const keys = { enter: 'x', ' ': 'x', x: 'x', o: 'o', backspace: 'o', r: 'run', arrowleft: 'left', arrowright: 'right', c: 'center', g: 'words' };
   addEventListener('keydown', e => {
     if (!isPlaying() || e.repeat) return;
     if (e.key === 'Escape') return leave();

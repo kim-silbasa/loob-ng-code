@@ -5,28 +5,36 @@ import '@fontsource/lexend/latin-800.css';
 import '@fontsource/ibm-plex-mono/latin-700.css';
 import './styles.css';
 import { scene, cam, look, clear, recenter, updateLook, render, resize, askMotion, startMotion, stopMotion } from './core/view.js';
-import { board, boardPanel, forgetPanels, redrawAll, whenShown } from './core/panel.js';
-import { clearTargets, updateTargets, pressHover, findTarget, getHover } from './core/targets.js';
+import { board, boardPanel, forgetPanels, redrawAll, whenShown, markPanels, keepBoard } from './core/panel.js';
+import { clearTargets, stashTargets, updateTargets, pressHover, findTarget, getHover } from './core/targets.js';
 import { calibrate, listen, pad, updatePad } from './core/input.js';
 import { sfx, unlockAudio } from './core/audio.js';
 import { voice } from './core/voice.js';
 import { Level } from './core/level.js';
 import { lobby } from './scenes/lobby.js';
 import { menu } from './scenes/menu.js';
-import { glossary } from './scenes/glossary.js';
+import { glossary, glossaryLang } from './scenes/glossary.js';
 import { getLang, setLang, t } from './i18n/index.js';
 import { load, save } from './storage.js';
 import { refreshStudy } from './study/ui.js';
 
 const $ = id => document.getElementById(id);
-const room = new THREE.Group(); scene.add(room);
+const room = new THREE.Group(), front = new THREE.Group(); scene.add(room, front); // front: glossary na binuksan sa loob ng level
 const gazing = () => look.vr && !pad.connected; // walang controller: titig ang pampili
-let cur = null, playing = false, lock = null, toastTimer = 0;
+let cur = null, under = null, playing = false, lock = null, toastTimer = 0;
 
 /* ===== paglipat ng lugar: lobby -> menu -> level ===== */
-function go(make) { cur?.dispose(); voice.stop(); clear(room); clearTargets(); forgetPanels(boardPanel); cur = make(); }
-const toLobby = () => go(() => lobby(room, { gaze: gazing(), onDoor: L => { sfx.ok(); toMenu(L); recenter(); }, onGlossary: () => { sfx.ok(); go(() => glossary(room, { onBack: () => { sfx.tap(); toLobby(); } })); recenter(); }, onSwitch: () => { sfx.tap(); useLang(getLang() === 'tl' ? 'en' : 'tl'); toLobby(); } }));
-const toMenu = L => go(() => menu(room, L, { onLevel: def => { sfx.ok(); go(() => new Level(def, L, room, () => toMenu(L))); recenter(); }, onBack: () => { sfx.tap(); toLobby(); } }));
+function go(make) { cur?.dispose(); under?.dispose(); under = null; clear(front); room.visible = true; voice.stop(); clear(room); clearTargets(); forgetPanels(boardPanel); cur = make(); }
+const toLobby = () => go(() => lobby(room, { gaze: gazing(), onDoor: L => { sfx.ok(); toMenu(L); recenter(); }, onGlossary: () => { sfx.ok(); toWords(); }, onSwitch: () => { sfx.tap(); useLang(getLang() === 'tl' ? 'en' : 'tl'); toLobby(); } }));
+const toMenu = L => go(() => menu(room, L, { onLevel: def => { sfx.ok(); go(() => new Level(def, L, room, () => toMenu(L), peek)); recenter(); }, onBack: () => { sfx.tap(); toLobby(); } }));
+const toWords = () => { go(() => glossaryLang(room, { onPick: L => { sfx.ok(); go(() => glossary(room, L, { onBack: () => { sfx.tap(); toWords(); } })); recenter(); }, onBack: () => { sfx.tap(); toLobby(); } })); recenter(); };
+/** Buksan ang glossary sa loob ng level. Nakahinto ang level at babalik sa mismong kinaroroonan. */
+function peek() {
+  if (under || !(cur instanceof Level)) return;
+  const level = under = cur; level.pause(); sfx.ok(); voice.stop();
+  const targets = stashTargets(), panels = markPanels(), screen = keepBoard(); room.visible = false;
+  cur = glossary(front, level.L, { onBack() { sfx.tap(); voice.stop(); cur.dispose(); clear(front); panels(); targets(); room.visible = true; scene.add(boardPanel.mesh); screen(); cur = level; under = null; level.resume(); recenter(); } }); recenter();
+}
 
 /* ===== wika ===== */
 function useLang(l) {
@@ -72,7 +80,7 @@ $('check').onclick = async () => {
 };
 
 /* ===== controls ===== */
-const act = { x: pressHover, o: () => cur.back(), run: () => cur.run(), left: () => cur.cycle(-1), right: () => cur.cycle(1), center: recenter };
+const act = { x: pressHover, o: () => cur.back(), run: () => cur.run(), left: () => cur.cycle(-1), right: () => cur.cycle(1), center: recenter, words: peek };
 listen(() => playing, act, leave);
 const padStart = () => { if (!$('lang').hidden) document.querySelector(`[data-lang=${load('lang', 'tl')}]`).click(); else if (!$('start').hidden && !$('play').hidden) begin(false); };
 

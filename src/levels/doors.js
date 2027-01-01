@@ -31,7 +31,7 @@ export default {
   learnNames: lv => lv.d.learn.map(l => l.label),
   build(lv) {
     lv.d = lv.L.doors(words()); Object.assign(lv, { slot: [], held: null, inside: new Set(), counts: [0, 0, 0], signs: [], lamps: [], frames: [] });
-    learnRow(lv, lv.d.learn.map((l, i) => ({ ...l, msg: t(`doors.${lv.L.id}.${i}`) })));
+    learnRow(lv, lv.d.learn);
     show({ title: t('doors.learnTitle', { name: lv.L.name }), msg: t('doors.learnMsg'), code: lv.d.learn.map(l => l.label) });
   },
   startTry(lv) {

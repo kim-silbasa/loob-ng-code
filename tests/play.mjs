@@ -208,9 +208,26 @@ try {
     await pick('byte'); await shot('byte'); await page.evaluate(() => loob.press('center'));
     await pick('door-java'); await pick('level-2'); assert.equal(await page.evaluate(() => said.length), 0); await press('o'); await press('o'); await press('o'); // sarado ang boses sa simula
     await pick('voice'); assert.equal(await page.evaluate(() => said.length), 1);
-    await page.evaluate(() => loob.press('center')); assert.equal((await pick('glossary')).scene, 'glossary'); await shot('glossary');
+    await page.evaluate(() => loob.press('center')); await pick('glossary'); await shot('glossary-lang'); await press('o'); assert.equal((await st()).scene, 'lobby');
+    for (const L of ['java', 'javascript', 'python']) {
+      await pick('glossary'); let s = await pick('lang-' + L); assert.equal(s.scene, 'glossary'); if (L === 'java') await shot('glossary');
+      const other = { java: /JavaScript|Python/, javascript: /\bJava\b|Python|System\.out/, python: /\bJava\b(?!\.)|JavaScript|System\.out/ }[L], terms = new Set(); let n = 0;
+      for (;;) { // R2 lang: dadaan sa lahat ng pahina ng 24 na salita
+        s = await press('run'); if (n && s.step === 'print' && s.page.startsWith('1/')) break; terms.add(s.step); assert.ok(++n < 200);
+        const all = [s.title, s.msg, ...s.code, s.out, ...(s.rows ?? []).map(r => r.text)].join(' '); assert.ok(s.code.length || (/^(bug|syntax)$/.test(s.step) && s.page === '1/3'), s.title); assert.doesNotMatch(all, /undefined(?! )|\{\w+\}/); if (!/Pang-Java|extends is for Java/.test(all)) assert.doesNotMatch(all, other);
+        if (L === 'java' && ['type', 'bug', 'abstraction'].includes(s.step) && /^[12]\//.test(s.page)) { await page.evaluate(() => loob.press('center')); await shot('glossary-' + s.step + s.page[0]); }
+      }
+      assert.equal(terms.size, 24); console.log(L, 'glossary:', n, 'pahina'); await press('left'); assert.equal((await st()).step, 'abstraction'); await press('o'); await press('o'); assert.equal((await st()).scene, 'lobby');
+    }
+    // sa loob ng level: babalik sa mismong kinaroroonan
+    await pick('door-java'); await pick('level-7'); let s7; while (!/R2/.test((s7 = await press('run')).out)); await press('run'); await pick('tok-1'); await pick('slot-0'); await pick('tok-2'); s7 = await st(); await page.evaluate(() => loob.press('center')); await shot('level-button');
+    assert.equal((await pick('glossary')).scene, 'glossary'); await pick('term-return'); await shot('glossary-inside'); await press('words'); await press('o');
+    { const b = await st(); for (const k of ['scene', 'step', 'held', 'miss', 'title', 'msg', 'color']) assert.equal(b[k], s7[k], k); assert.deepEqual(b.slot, s7.slot); assert.deepEqual(b.code, s7.code); }
+    assert.equal((await pick('slot-1')).slot[1], 2); assert.equal((await press('run')).step, 'tried'); await press('run'); await press('words'); assert.equal((await st()).scene, 'glossary'); await press('o'); await choose(2); assert.equal((await press('run')).step, 'end');
+    await press('words'); await page.click('#exit'); await page.click('#play'); assert.equal((await st()).scene, 'lobby'); // lumabas habang bukas ang glossary
+    await pick('glossary'); await pick('lang-java');
     for (const k of ['print', 'loop', 'array', 'method', 'class', 'abstraction']) { const s = await pick('term-' + k); assert.ok(s.msg.length > 20); assert.equal(await page.evaluate(() => said.at(-1)), s.msg); }
-    await page.evaluate(() => loob.press('center')); await shot('glossary-open'); assert.equal((await press('o')).scene, 'lobby');
+    await page.evaluate(() => loob.press('center')); await shot('glossary-open'); await press('o'); assert.equal((await press('o')).scene, 'lobby');
     // offline: patay ang server, pero bubukas pa rin ang laro
     await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForFunction(() => navigator.serviceWorker.controller, { timeout: 8000 });
     server.closeAllConnections(); await new Promise(r => server.close(r)); await page.reload(); await page.click(`[data-lang=${lang}]`); await page.click('#play'); assert.equal((await st()).scene, 'lobby');

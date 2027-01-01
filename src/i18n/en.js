@@ -602,7 +602,7 @@ export default {
   'byte.win.2': 'No bug stands a chance!',
   'byte.win.3': 'Correct! You owe me a battery.',
   'glossary.title': 'Glossary',
-  'glossary.intro': 'Look at a word and press X to see what it means.',
+  'glossary.intro': 'Look at a word and press X, or press R2 to read them one by one. Each has a meaning, example code, and an explanation of each part.',
   'glossary.where': 'In Level {n}: {name}',
   'glossary.extra': 'Extra knowledge',
   'term.print': 'Print',
@@ -807,5 +807,16 @@ export default {
   'part.parentType': 'the parent is the type',
   'part.realType': 'the real object',
   'part.callMethod': 'give the object a command',
-  'part.pass': 'nothing inside yet'
+  'part.pass': 'nothing inside yet',
+
+  'btn.prev': 'Previous',
+  'glossary.choose': 'Choose a programming language. You will see everything it teaches, with example code, before you play.',
+  'glossary.of': 'Glossary: {name}',
+  'glossary.wrong': 'Something is wrong',
+  'glossary.right': 'Fixed',
+  'glossary.rightMsg': 'This is the right code. Compare the colored line with the one before.',
+  'glossary.hidden': 'Here, calling {call} is enough, even if you do not see the code inside.',
+  'term.array@java': 'Array',
+  'term.array@javascript': 'Array',
+  'term.array@python': 'List'
 };

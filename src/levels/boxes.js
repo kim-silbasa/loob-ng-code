@@ -29,7 +29,7 @@ export default {
   build(lv) {
     const d = lv.d = lv.L.boxes(words()); Object.assign(lv, { slot: [null, null, null, null], held: null, slots: [], bodies: [] });
     d.names.forEach((name, i) => {
-      lv.lessons[i] = () => lv.see(i, name, t(`boxes.${lv.L.id}.${i}`), [d.line(name, d.values[i])]);
+      lv.lessons[i] = () => lv.see(i);
       const g = new THREE.Group(); g.position.set(X(i), .72, -3.7); lv.room.add(g);
       const body = cube(1.35, .72, .85, '#b9763a', 0, .37, 0, g); cube(1.42, .09, .92, '#8a5426', 0, .74, 0, g);
       const lab = new Panel(1.25, .6, 240, (c, w, h) => {

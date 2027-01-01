@@ -26,6 +26,12 @@ test('kumpleto ang 11 level at paliwanag sa bawat language, at may pinapalitan a
 });
 test('may kahulugan ang bawat salita sa glossary, at may linya si Byte', async () => {
   const { TERMS } = await import('../src/data/glossary.js'); assert.equal(new Set(TERMS.map(x => x[0])).size, 24);
+  const { cardsOf } = await import('../src/data/glossary.js'), { LESSONS } = await import('../src/data/lessons.js'), { LANGS } = await import('../src/data/index.js'), { pickWords } = await import('../src/i18n/index.js'), w = pickWords(tl);
+  for (const id in LANGS) { // nasa glossary ang bawat card ng bawat level
+    const have = new Set(TERMS.flatMap(x => cardsOf(x, id)).map(c => c.join('.')));
+    for (const [data, f] of Object.entries(LESSONS[id])) f(w, LANGS[id][data](w)).forEach((_, i) => assert.ok(have.delete(`${data}.${i}`), `${id} ${data} ${i}`));
+    assert.equal(have.size, 0);
+  }
   for (const [k] of TERMS) assert.ok(tl['term.' + k] && tl[`term.${k}.is`], k);
   for (const m of ['bad', 'win', 'joke']) for (let i = 0; i < 4; i++) assert.ok(tl[`byte.${m}.${i}`], m + i);
 });

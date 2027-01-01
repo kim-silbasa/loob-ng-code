@@ -35,6 +35,8 @@ export class Panel {
   }
 }
 export const forgetPanels = keep => { for (const p of live) if (p !== keep) live.delete(p); };
+/** Tandaan ang mga panel ngayon; ang ibinabalik na function ang magtatanggal ng mga nadagdag. */
+export const markPanels = () => { const old = new Set(live); return () => live.forEach(p => { if (!old.has(p)) live.delete(p); }); };
 export const redrawAll = () => live.forEach(p => p.redraw());
 
 /* ang malaking screen sa pabrika */
@@ -77,4 +79,6 @@ boardPanel.mesh.position.set(0, 3.8, -6);
 let onShow = () => {};
 /** Tatawagin tuwing may bagong paliwanag sa screen (para sa boses). */
 export const whenShown = f => { onShow = f; };
+/** Kopya ng nasa malaking screen; ang ibinabalik na function ang magbabalik nito. */
+export const keepBoard = () => { const old = { ...board }; return () => { Object.assign(board, old); boardPanel.redraw(); }; };
 export function show(o) { Object.assign(board, { msg: '', out: '', bad: false, hi: -1, page: '', parts: null, rows: null, legend: '' }, o); boardPanel.redraw(); onShow(o.say ?? board.msg); }

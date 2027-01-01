@@ -602,7 +602,7 @@ export default {
   'byte.win.2': 'Walang bug na uubra sa iyo!',
   'byte.win.3': 'Tama! Libre mo ako ng baterya.',
   'glossary.title': 'Glossary',
-  'glossary.intro': 'Tumingin sa isang salita at pindutin ang X para makita ang ibig sabihin.',
+  'glossary.intro': 'Tumingin sa isang salita at pindutin ang X, o R2 para isa-isahin. May kahulugan, halimbawang code, at paliwanag ng bawat bahagi.',
   'glossary.where': 'Nasa Level {n}: {name}',
   'glossary.extra': 'Dagdag na kaalaman',
   'term.print': 'Print',
@@ -807,5 +807,16 @@ export default {
   'part.parentType': 'magulang ang type',
   'part.realType': 'ang totoong object',
   'part.callMethod': 'utusan ang object',
-  'part.pass': 'wala munang laman'
+  'part.pass': 'wala munang laman',
+
+  'btn.prev': 'Nakaraan',
+  'glossary.choose': 'Pumili ng programming language. Makikita mo ang lahat ng ituturo at mga halimbawang code bago ka maglaro.',
+  'glossary.of': 'Glossary: {name}',
+  'glossary.wrong': 'May mali',
+  'glossary.right': 'Naayos na',
+  'glossary.rightMsg': 'Ganito ang tamang code. Ikumpara ang linyang may kulay sa nauna.',
+  'glossary.hidden': 'Dito, sapat nang tawagin ang {call} kahit hindi mo nakikita ang code sa loob.',
+  'term.array@java': 'Array',
+  'term.array@javascript': 'Array',
+  'term.array@python': 'List'
 };

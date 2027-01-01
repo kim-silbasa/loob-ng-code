@@ -23,7 +23,7 @@ export default {
   learnNames: lv => lv.d.learn.map(l => l.label),
   build(lv) {
     lv.d = lv.L.shelf(words()); Object.assign(lv, { slot: [null, null, null, null], held: null, slots: [], racks: [] });
-    learnRow(lv, lv.d.learn.map((l, i) => ({ ...l, msg: t(`shelf.${lv.L.id}.${i}`) })));
+    learnRow(lv, lv.d.learn);
     show({ title: t('shelf.learnTitle', { name: lv.L.name }), msg: t('shelf.learnMsg'), code: lv.d.learn.map(l => l.label) });
   },
   startTry(lv) {

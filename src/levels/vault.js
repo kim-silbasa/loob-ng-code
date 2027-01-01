@@ -25,7 +25,7 @@ export default {
   learnNames: lv => lv.d.learn.map(l => l.label),
   build(lv) {
     lv.d = lv.L.vault(words()); Object.assign(lv, { slot: [], held: null, inside: new Set(), counts: [0, 0], signs: [], bins: [] });
-    learnRow(lv, lv.d.learn.map((l, i) => ({ ...l, msg: t(`vault.${lv.L.id}.${i}`) })));
+    learnRow(lv, lv.d.learn);
     show({ title: t('vault.learnTitle', { name: lv.L.name }), msg: t('vault.learnMsg'), code: lv.d.learn.map(l => l.label) });
   },
   startTry(lv) {

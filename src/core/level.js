@@ -6,8 +6,8 @@ import { sfx } from './audio.js';
 import { Byte } from './byte.js';
 import { scoreFor } from './score.js';
 import { setScore } from '../storage.js';
-import { LESSONS, versions } from '../data/lessons.js';
-import { t, words, setCodeLang } from '../i18n/index.js';
+import { cardPages } from './lesson.js';
+import { t, setCodeLang } from '../i18n/index.js';
 
 /**
  * Iisang takbo ng lahat ng level: learn -> try -> tried -> fix -> end.
@@ -22,8 +22,8 @@ import { t, words, setCodeLang } from '../i18n/index.js';
  *   release(lv)    ibalik ang true kung may binitawan; frame(lv, time, dt)
  */
 export class Level {
-  constructor(def, L, room, onLeave) {
-    Object.assign(this, { def, L, room, onLeave, step: 'learn', seen: new Set(), lessons: [], card: -1, page: 0, miss: 0, t0: performance.now(), opt: 0, left: 0, shake: 0, belts: [], gears: [], sparks: [], timer: 0 });
+  constructor(def, L, room, onLeave, onGlossary) {
+    Object.assign(this, { def, L, room, onLeave, onGlossary, step: 'learn', seen: new Set(), lessons: [], card: -1, page: 0, miss: 0, t0: performance.now(), opt: 0, left: 0, shake: 0, belts: [], gears: [], sparks: [], timer: 0 });
     setCodeLang(L.id); board.color = L.color; scene.add(boardPanel.mesh); this.factory(); this.buttons(); this.byte = new Byte(room, [3.95, 3.35, -5.1]); def.build(this);
   }
   factory() {
@@ -41,39 +41,30 @@ export class Level {
   }
   /* mga button sa loob ng VR, para malaro kahit walang controller */
   buttons() {
-    const make = (x, fill, ink, label) => {
+    const make = (x, fill, ink, label, y = 1.75) => {
       const p = new Panel(1.15, .5, 220, (g, w, h) => { plate(g, w, h, fill, INK, 24); g.textAlign = 'center'; g.fillStyle = ink; const s = label(); fit(g, s, z => sans(z, 800), 46, w - 40); g.fillText(s, w / 2, h / 2 + 2); });
-      p.mesh.position.set(x, 1.75, -2.6); p.mesh.rotation.y = x < 0 ? .9 : -.9; this.room.add(p.mesh); return p;
+      p.mesh.position.set(x, y, -2.6); p.mesh.rotation.y = x < 0 ? .9 : -.9; this.room.add(p.mesh); return p;
     };
     this.runP = make(3.3, GOLD, '#2b1a00', () => t(this.step === 'try' || this.step === 'fix' ? 'btn.run' : 'btn.next'));
     this.backP = make(-3.3, CREAM, INK, () => t('btn.back'));
+    this.wordsP = make(-3.3, '#8fd3c4', INK, () => t('lobby.glossary'), 1.12);
     this.armButtons();
   }
   armButtons() {
     const grow = p => on => p.mesh.scale.setScalar(on ? 1.1 : 1);
     target(this.runP.mesh, 'run', () => this.run(), grow(this.runP));
     target(this.backP.mesh, 'back', () => this.back(), grow(this.backP));
+    target(this.wordsP.mesh, 'glossary', () => this.onGlossary(), grow(this.wordsP));
   }
   setStep(s) { this.step = s; this.runP.redraw(); }
   onlyButtons() { clearTargets(); this.armButtons(); }
 
-  see(i, title, msg, code) {
-    const pages = this.pages(i, title, msg, code), total = this.def.learnCount;
+  see(i) {
+    const pages = cardPages(this.L, this.def.data, this.d, i), total = this.def.learnCount;
     this.page = this.card === i ? (this.page + 1) % pages.length : 0; this.card = i; this.more = this.page < pages.length - 1;
     if (!this.more) this.seen.add(i);
     sfx.tap(); const done = this.seen.size === total && !this.more, o = pages[this.page];
     show({ page: `${this.page + 1}/${pages.length}`, ...o, out: done ? t('ui.seenAll') : o.out ?? t('ui.seen', { n: this.seen.size, total }) });
-  }
-  /** Mga pahina ng isang card: ano ito -> bawat bahagi -> ikaw ang bahala sa pangalan (kung may pinapangalanan). */
-  pages(i, title, msg, code) {
-    const { parts, also } = LESSONS[this.L.id][this.def.data](words(), this.d)[i];
-    const rows = parts.map(([tok, kind, role, type]) => ({ tok, kind, text: t('part.' + role, { type }) }));
-    const all = [{ title, msg, code: [t('ui.example'), ...code] }, { title: t('ui.parts', { card: title }), msg: '', code, parts, rows, say: rows.map(r => `${r.tok}: ${r.text}`).join('. '), legend: this.L.name }];
-    if (also) {
-      const odd = also.to.reduce((a, b) => t('also.or', { a, b }));
-      all.push({ title: t('ui.yourName'), msg: t('also.' + also.kind, { good: also.from, odd, what: also.what ? t('what.' + also.what) : '' }), code: versions(also, code).flat(), parts: [also.from, ...also.to].map(n => [n, 'n']), out: t('also.rule') });
-    }
-    return all;
   }
   bad(o) { this.miss++; this.hint(o); }
   hint(o) { sfx.bad(); this.shake = 1; this.byte.react('bad'); show({ bad: true, ...o }); }
@@ -127,7 +118,7 @@ export class Level {
   back() {
     if (this.step === 'try' && this.def.release(this)) return;
     if (this.step === 'end' || performance.now() - this.left < 4000) { sfx.tap(); this.onLeave(); return; }
-    this.left = performance.now(); sfx.tap(); const old = board.title, warn = t('ui.backAgain'); board.title = warn; boardPanel.redraw();
+    this.left = performance.now(); sfx.tap(); const old = board.title, warn = t('ui.backAgain'); if (old !== warn) this.oldTitle = old; board.title = warn; boardPanel.redraw();
     this.timer = setTimeout(() => { if (board.title === warn) { board.title = old; boardPanel.redraw(); } }, 4000);
   }
   burst() {
@@ -151,5 +142,8 @@ export class Level {
     });
     this.byte.frame(time, dt); this.def.frame(this, time, dt);
   }
+  /** Habang bukas ang glossary: hindi tumatakbo ang oras. */
+  pause() { this.stopped = performance.now(); clearTimeout(this.timer); if (board.title === t('ui.backAgain')) board.title = this.oldTitle; this.left = 0; }
+  resume() { this.t0 += performance.now() - this.stopped; setCodeLang(this.L.id); }
   dispose() { setCodeLang(''); clearTimeout(this.timer); this.room.position.x = 0; scene.remove(boardPanel.mesh); }
 }
