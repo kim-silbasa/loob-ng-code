@@ -820,6 +820,9 @@ export default {
   'term.array@javascript': 'Array',
   'term.array@python': 'List',
 
+  'start.reset': 'Magsimula ulit',
+  'start.resetSure': 'Sigurado? Mabubura ang scores at babalik sa Level 1. Pindutin ulit.',
+  'start.resetDone': 'Nasa umpisa na ulit ang laro. Level 1 muna!',
   'start.ios': 'Sa iPhone: pindutin ang Share, tapos Add to Home Screen. Doon buksan ang laro para buong screen ang VR.',
   'lobby.controls': 'Paano maglaro',
   'ui.nextOpen': 'Bukas na ang Level {n}!',

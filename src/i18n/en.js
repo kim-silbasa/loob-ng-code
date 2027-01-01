@@ -820,6 +820,9 @@ export default {
   'term.array@javascript': 'Array',
   'term.array@python': 'List',
 
+  'start.reset': 'Start over',
+  'start.resetSure': 'Are you sure? Scores will be erased and you go back to Level 1. Press again.',
+  'start.resetDone': 'The game is back to the beginning. Level 1 first!',
   'start.ios': 'On iPhone: tap Share, then Add to Home Screen. Open the game from there so VR fills the screen.',
   'lobby.controls': 'How to play',
   'ui.nextOpen': 'Level {n} is now open!',

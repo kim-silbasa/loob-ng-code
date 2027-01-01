@@ -22,6 +22,9 @@ export const wipeStudy = () => write({ active: null, people: {} });
 const scores = lang => { const p = activePerson(); return p ? Object.fromEntries(Object.entries(p.levels[lang] ?? {}).map(([n, l]) => [n, l.best])) : load('progress', {})[lang] ?? {}; };
 export const getScore = (lang, level) => scores(lang)[level] ?? 0;
 export const countDone = lang => Object.keys(scores(lang)).length;
+export const hasProgress = () => Object.keys(load('progress', {})).length > 0;
+/** Balik sa Level 1 ang laro sa phone na ito, pati ang tutorial. Hindi ginagalaw ang mga kalahok sa testing. */
+export const resetGame = () => save('progress', {}) && save('tutorial', false);
 export function setScore(lang, level, score, { miss, sec }) {
   const p = activePerson();
   if (p) { recordLevel(p, lang, level, { score, miss, sec }); savePerson(p); return; }

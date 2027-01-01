@@ -5,7 +5,7 @@ HTML, CSS, JavaScript at Three.js. Tagalog o English; Java, JavaScript o Python.
 
 **Laruin:** https://kim-silbasa.github.io/loob-ng-code/
 
-11 level sa bawat language: 8 basics at 3 OOP (isa-isang nagbubukas: tapusin muna ang isang level bago ang susunod, hiwalay sa bawat language). May glossary, si Byte na gabay, at boses.
+11 level sa bawat language: 8 basics at 3 OOP (isa-isang nagbubukas: tapusin muna ang isang level bago ang susunod, hiwalay sa bawat language). Naka-save ang progress sa phone at browser; **Magsimula ulit** sa unang screen ang nagbabalik sa Level 1, at hindi nito binubura ang resulta ng testing. May glossary, si Byte na gabay, at boses.
 
 ## Patakbuhin
 

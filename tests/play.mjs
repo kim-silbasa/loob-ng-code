@@ -58,6 +58,12 @@ try {
     while (!/R2/.test((await press('run')).out)); await press('run'); for (const [v, i] of [[1, 0], [2, 1]]) { await pick('tok-' + v); await pick('slot-' + i); } await press('run'); await press('run'); await choose(2); await press('run');
     s = await press('run'); assert.equal(s.scene, 'ending'); assert.match(s.code[0], /89\/100/); await new Promise(r => setTimeout(r, 400)); await shot('ending'); assert.equal((await press('run')).scene, 'menu');
     await press('o'); await pick('door-python'); await pick('level-8'); await press('run'); for (let n = 0; n < 4; n++) { await choose(2); s = await press('run'); } assert.match(s.msg, /Chapter 2/); assert.equal((await press('run')).scene, 'menu');
+    // Magsimula ulit: dalawang pindot, balik sa Level 1 at tutorial, hindi gagalaw ang testing
+    await page.click('#exit'); const study = JSON.stringify({ active: null, people: { X: { code: 'X', levels: {} } } }); await page.evaluate(x => localStorage.setItem('loob-study', x), study);
+    const reset = () => page.$eval('#testing button:nth-child(3)', e => e.click()), kept = () => page.evaluate(() => localStorage.getItem('loob-progress'));
+    const before = await kept(); await reset(); assert.equal(await kept(), before); await page.setViewport({ width: 390, height: 780 }); await page.screenshot({ path: `${out}/${lang}-reset-sure.png` });
+    await reset(); assert.equal(await kept(), '{}'); assert.equal(await page.evaluate(() => localStorage.getItem('loob-study')), study); assert.equal((await page.$$('#testing button')).length, 2); await page.screenshot({ path: `${out}/${lang}-reset-done.png` }); await page.setViewport(small);
+    await page.click('#play'); assert.equal((await st()).scene, 'tutorial'); await press('o'); await pick('door-java'); await closed(2); await closed(9); assert.equal((await pick('level-1')).step, 'learn');
   }
   if (part === 'boxes') {
   await shot('start'); await page.click('#play'); await page.evaluate(() => { document.getElementById('toast').hidden = true; }); await shot('lobby');

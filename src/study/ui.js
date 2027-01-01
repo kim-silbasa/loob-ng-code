@@ -1,6 +1,6 @@
 // Mga pahina ng testing: pagsali, pre-test at post-test, at pahina ng researcher.
 import { QUIZ } from '../data/quiz.js';
-import { study, activePerson, savePerson, closePerson, wipeStudy } from '../storage.js';
+import { study, activePerson, savePerson, closePerson, wipeStudy, hasProgress, resetGame } from '../storage.js';
 import { CODE_OK, LEVEL_COUNT, UNKNOWN, levelsDone, newCode, newPerson, newTest, scoreTest, shuffle, toCSV } from './records.js';
 import { getLang, t } from '../i18n/index.js';
 
@@ -19,7 +19,7 @@ const saveNote = () => study.ok ? '' : el('p', { className: 'warn', textContent:
 export function refreshStudy() {
   const p = activePerson(), box = $('testing'), ready = !p || !!p.pre?.end;
   $('vr').hidden = $('play').hidden = !ready;
-  if (!p) return box.replaceChildren(button(t('study.join'), join, 'txt'), button(t('study.researcher'), researcher, 'txt'));
+  if (!p) return box.replaceChildren(button(t('study.join'), join, 'txt'), button(t('study.researcher'), researcher, 'txt'), hasProgress() ? twice(t('start.reset'), t('start.resetSure'), restart, 'txt') : '');
   const done = levelsDone(p), status = !p.pre?.end ? t('study.needPre') : p.post?.end ? t('study.allDone') : t('study.levels', { n: done, total: LEVEL_COUNT });
   const test = k => () => runTest(k);
   let next = '';
@@ -27,6 +27,8 @@ export function refreshStudy() {
   else if (!p.post?.end) next = p.post || done >= LEVEL_COUNT ? button(t(p.post ? 'study.continuePost' : 'study.startPost'), test('post')) : twice(t('study.startPost'), t('study.early', { n: done, total: LEVEL_COUNT }), test('post'), 'alt');
   box.replaceChildren(el('p', { className: 'who', textContent: `${t('study.person', { code: p.code })} ${status}` }), saveNote(), next, twice(t('study.switch'), t('study.switchSure', { code: p.code }), () => { closePerson(); refreshStudy(); }, 'txt'));
 }
+
+function restart() { const ok = resetGame(); refreshStudy(); $('testing').append(el('p', { className: 'who', role: 'status', textContent: t(ok ? 'start.resetDone' : 'study.saveFail') })); }
 
 function join() {
   const people = study.all.people, input = el('input', { id: 'code', value: newCode(people), maxLength: 12, autocomplete: 'off', spellcheck: false }), agree = el('input', { type: 'checkbox', id: 'agree' }), err = el('p', { className: 'warn', role: 'alert' });
