@@ -96,3 +96,5 @@ Nasa `src/data/quiz.js` ang mga tanong. Huwag nang baguhin kapag nagsimula na an
 1. Gumawa ng file sa `src/levels/` (tularan ang `mixer.js`; nasa `kit.js` ang mga pirasong inuulit) at irehistro sa `src/levels/index.js`.
 2. Ilagay ang code ng bawat language sa `src/data/`.
 3. Ilagay ang lahat ng text sa **parehong** `src/i18n/tl.js` at `en.js`.
+
+Ang paliwanag ng bawat bahagi ng code (ano ang `String`, ano ang `name`) ay nasa `src/data/lessons.js`, at ang mga salita nito ay `part.*` at `also.*` sa i18n.

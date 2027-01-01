@@ -44,7 +44,10 @@ try {
     assert.equal((await pick('level-9')).scene, 'menu');
     let s = await pick('level-2'); assert.equal(s.step, 'learn');
     assert.equal((await press('run')).step, 'learn');
-    for (let i = 0; i < 4; i++) await pick('box-' + i);
+    // nabuksan na ng R2 ang unang card; X at R2, parehong nagbubukas ng susunod na pahina
+    const center = async n => { await page.evaluate(() => loob.press('center')); await shot(n); };
+    s = await pick('box-0'); assert.equal(s.page, '2/3'); await center(L + '-parts'); s = await press('run'); assert.equal(s.page, '3/3'); await center(L + '-name');
+    for (let i = 1; i < 4; i++) { assert.equal((await pick('box-' + i)).page, '1/3'); await press('run'); await press('run'); }
     s = await press('run'); assert.equal(s.step, 'try'); await shot(L + '-try');
     // sadyang mali: "Ana" sa kahon ng edad
     await pick('tok-0'); s = await pick('box-1');
@@ -72,7 +75,9 @@ try {
     await page.click('#play'); await page.evaluate(() => { document.getElementById('toast').hidden = true; });
     await pick(/py/.test(part) ? 'door-python' : /js/.test(part) ? 'door-javascript' : 'door-java');
     // paliwanag -> gawin; ibabalik ang state pagkatapos ng R2
-    const open = async (n, count) => { await pick('level-' + n); for (let i = 0; i < count; i++) await pick('learn-' + i); await center(n + '-learn'); assert.equal((await press('run')).step, 'try'); await center(n + '-try'); };
+    // R2 lang: dadaan sa lahat ng pahina ng lahat ng card
+    const lesson = async n => { let s, k = 0; while (!/R2/.test((s = await press('run')).out)) { assert.equal(s.step, 'learn'); assert.ok(++k < 20); if (s.rows) { assert.doesNotMatch(s.rows.map(r => r.text).join(), /undefined|\{/); await shot((/py/.test(part) ? 'py' : /js/.test(part) ? 'js' : '') + n + '-part' + k); } } assert.ok(k > 6); };
+    const open = async n => { await pick('level-' + n); await center(n + '-learn'); await lesson(n); assert.equal((await press('run')).step, 'try'); await center(n + '-try'); };
     const center = async name => { await page.evaluate(() => loob.press('center')); await shot((part.startsWith('oop') ? part.slice(3) : part === 'js' ? 'js' : '') + name); };
     const put = async (v, i) => { await pick('tok-' + v); return pick('slot-' + i); };
     const fix = async (n, misses) => {
@@ -177,7 +182,7 @@ try {
     assert.equal(Object.values((await saved()).pre.answers).filter(a => a === 0).length, 5);
     await hit('#study .row button'); assert.equal(await vis('#play'), true);
     await page.setViewport(small); await page.click('#play');
-    await pick('door-java'); await pick('level-7'); for (let i = 0; i < 4; i++) await pick('learn-' + i); await press('run');
+    await pick('door-java'); await pick('level-7'); while (!/R2/.test((await press('run')).out)); await press('run');
     for (const [v, i] of [[1, 0], [2, 1]]) { await pick('tok-' + v); await pick('slot-' + i); }
     await press('run'); await press('run'); await choose(2); assert.equal((await press('run')).step, 'end');
     await page.click('#exit'); assert.equal(await vis('#toast'), false); await phone('menu');
@@ -219,7 +224,7 @@ try {
   await page.click('#vr'); await page.evaluate(() => loob.aim('door-java'));
   await page.waitForFunction(() => loob.state.scene === 'menu', { timeout: 20000 });
   await page.evaluate(() => loob.aim('level-2')); await page.waitForFunction(() => loob.state.step === 'learn', { timeout: 20000 });
-  await page.evaluate(() => { document.getElementById('toast').hidden = true; }); await shot('vr');
+  await page.evaluate(() => { document.getElementById('toast').hidden = true; }); await page.evaluate(() => { loob.press('run'); loob.press('run'); }); await shot('vr');
   // galaw ng ulo: nakatayong phone, tapos 52 degrees pakaliwa papunta sa Bumalik
   await page.evaluate(() => { window.turn = a => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: a, beta: 90, gamma: 0 })); loob.press('center'); turn(100); });
   await new Promise(r => setTimeout(r, 400)); assert.equal(await page.evaluate(() => loob.hover), undefined);

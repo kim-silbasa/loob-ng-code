@@ -6,13 +6,14 @@ import { sfx } from './audio.js';
 import { Byte } from './byte.js';
 import { scoreFor } from './score.js';
 import { setScore } from '../storage.js';
-import { t, setCodeLang } from '../i18n/index.js';
+import { LESSONS, versions } from '../data/lessons.js';
+import { t, words, setCodeLang } from '../i18n/index.js';
 
 /**
  * Iisang takbo ng lahat ng level: learn -> try -> tried -> fix -> end.
  * Ang bawat level (src/levels) ay nagbibigay ng:
- *   build(lv)      gumawa ng mga bagay at ipakita ang unang paliwanag
- *   learnCount     ilang bagay ang dapat tingnan; learnNames(lv) ang listahan
+ *   build(lv)      gumawa ng mga bagay at ipakita ang unang paliwanag; lv.lessons[i]() ang magbubukas ng card i
+ *   learnCount     ilang card ang dapat tapusin; learnNames(lv) ang listahan
  *   startTry(lv), runTry(lv)   runTry: tawagin ang lv.solved(...) o lv.wrong(...)
  *   startFix(lv)   itago ang mga gamit sa "try"
  *   fix(lv)        { before?, options, results, rest, correct, intro, why(i) }
@@ -22,7 +23,7 @@ import { t, setCodeLang } from '../i18n/index.js';
  */
 export class Level {
   constructor(def, L, room, onLeave) {
-    Object.assign(this, { def, L, room, onLeave, step: 'learn', seen: new Set(), miss: 0, t0: performance.now(), opt: 0, left: 0, shake: 0, belts: [], gears: [], sparks: [], timer: 0 });
+    Object.assign(this, { def, L, room, onLeave, step: 'learn', seen: new Set(), lessons: [], card: -1, page: 0, miss: 0, t0: performance.now(), opt: 0, left: 0, shake: 0, belts: [], gears: [], sparks: [], timer: 0 });
     setCodeLang(L.id); board.color = L.color; scene.add(boardPanel.mesh); this.factory(); this.buttons(); this.byte = new Byte(room, [3.95, 3.35, -5.1]); def.build(this);
   }
   factory() {
@@ -57,8 +58,22 @@ export class Level {
   onlyButtons() { clearTargets(); this.armButtons(); }
 
   see(i, title, msg, code) {
-    this.seen.add(i); sfx.tap(); const total = this.def.learnCount;
-    show({ title, msg, code: [t('ui.example'), ...code], out: this.seen.size < total ? t('ui.seen', { n: this.seen.size, total }) : t('ui.seenAll') });
+    const pages = this.pages(i, title, msg, code), total = this.def.learnCount;
+    this.page = this.card === i ? (this.page + 1) % pages.length : 0; this.card = i; this.more = this.page < pages.length - 1;
+    if (!this.more) this.seen.add(i);
+    sfx.tap(); const done = this.seen.size === total && !this.more, o = pages[this.page];
+    show({ page: `${this.page + 1}/${pages.length}`, ...o, out: done ? t('ui.seenAll') : o.out ?? t('ui.seen', { n: this.seen.size, total }) });
+  }
+  /** Mga pahina ng isang card: ano ito -> bawat bahagi -> ikaw ang bahala sa pangalan (kung may pinapangalanan). */
+  pages(i, title, msg, code) {
+    const { parts, also } = LESSONS[this.L.id][this.def.data](words(), this.d)[i];
+    const rows = parts.map(([tok, kind, role, type]) => ({ tok, kind, text: t('part.' + role, { type }) }));
+    const all = [{ title, msg, code: [t('ui.example'), ...code] }, { title: t('ui.parts', { card: title }), msg: '', code, parts, rows, say: rows.map(r => `${r.tok}: ${r.text}`).join('. '), legend: this.L.name }];
+    if (also) {
+      const odd = also.to.reduce((a, b) => t('also.or', { a, b }));
+      all.push({ title: t('ui.yourName'), msg: t('also.' + also.kind, { good: also.from, odd, what: also.what ? t('what.' + also.what) : '' }), code: versions(also, code).flat(), parts: [also.from, ...also.to].map(n => [n, 'n']), out: t('also.rule') });
+    }
+    return all;
   }
   bad(o) { this.miss++; this.hint(o); }
   hint(o) { sfx.bad(); this.shake = 1; this.byte.react('bad'); show({ bad: true, ...o }); }
@@ -66,7 +81,9 @@ export class Level {
 
   run() {
     if (this.step === 'learn') {
-      if (this.seen.size < this.def.learnCount) { sfx.bad(); show({ title: t('ui.learnFirst'), msg: t('ui.learnFirstMsg'), code: this.def.learnNames(this).map((n, i) => (this.seen.has(i) ? '[x] ' : '[ ] ') + n) }); return; }
+      // R2: susunod na pahina, tapos ang susunod na card na hindi pa tapos
+      if (this.more) return this.lessons[this.card]();
+      const next = this.lessons.findIndex((_, i) => !this.seen.has(i)); if (next >= 0) return this.lessons[next]();
       this.setStep('try'); this.t0 = performance.now(); sfx.ok(); this.def.startTry(this);
     } else if (this.step === 'try') this.def.runTry(this);
     else if (this.step === 'tried') this.startFix();

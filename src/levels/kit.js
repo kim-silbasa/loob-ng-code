@@ -13,7 +13,8 @@ export function learnRow(lv, items) {
     const body = cube(w, .8, .5, lv.L.color, 0, .42, 0, g);
     const p = new Panel(w - .1, .66, 240, (c, cw, ch) => { plate(c, cw, ch, CREAM, INK, 18); c.textAlign = 'center'; c.fillStyle = INK; fit(c, it.label, mono, 58, cw - 36); c.fillText(it.label, cw / 2, ch / 2 + 3); });
     p.mesh.position.set(0, .42, .26); g.add(p.mesh);
-    target(body, 'learn-' + i, () => lv.see(i, it.label, it.msg, it.code), on => { g.position.y = on ? .8 : .72; });
+    lv.lessons[i] = () => lv.see(i, it.label, it.msg, it.code);
+    target(body, 'learn-' + i, lv.lessons[i], on => { g.position.y = on ? .8 : .72; });
   });
 }
 export function hideLearnRow(lv) { lv.cards.visible = false; removeTargets(id => id.startsWith('learn-')); }
